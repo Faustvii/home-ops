@@ -17,7 +17,6 @@ resources:
   - ./plex/ks.yaml
   - ./nfs-connector/ks.yaml
   - ./ombi/ks.yaml
-  - ./dashbrr/ks.yaml
   - ./seerr/ks.yaml
   - ./shelfglade/ks.yaml
   - ./homepage/ks.yaml
