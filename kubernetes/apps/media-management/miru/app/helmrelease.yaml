@@ -10,7 +10,6 @@ spec:
     name: miru
   interval: 1h
   values:
-    # Pocket ID handles login at the gateway (components/oidc/envoy), so Miru itself must not prompt again.
     auth:
       mode: none
     existingSecret: miru-secret
@@ -29,8 +28,6 @@ spec:
         enabled: true
     persistence:
       existingClaim: miru
-    plex:
-      url: http://plex.media.svc.cluster.local:32400
     podSecurityContext:
       fsGroup: 1000
       fsGroupChangePolicy: OnRootMismatch

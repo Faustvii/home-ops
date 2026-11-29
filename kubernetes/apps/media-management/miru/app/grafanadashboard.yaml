@@ -1,6 +1,4 @@
 ---
-# The dashboard itself ships with the miru chart as the miru-grafana-dashboard ConfigMap
-# (metrics.grafanaDashboard.enabled).
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadashboard_v1beta1.json
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
