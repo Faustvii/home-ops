@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Silo's migrations create these three extensions. The app role is not a
+# superuser, so the cluster owner creates them up front; the migrations then
+# find them present and need no privilege of their own. pg_stat_statements is
+# left out: Silo only creates it when the server preloads it, and CNPG does not.
+resources:
+  - ../../../../components/database/postgres/base/db
+patches:
+  - target:
+      kind: Database
+    patch: |-
+      - op: add
+        path: /spec/extensions
+        value:
+          - name: vector
+            ensure: present
+          - name: pg_trgm
+            ensure: present
+          - name: citext
+            ensure: present
