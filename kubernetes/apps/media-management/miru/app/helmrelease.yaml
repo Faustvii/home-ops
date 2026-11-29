@@ -1,0 +1,46 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: miru
+  interval: 1h
+  values:
+    auth:
+      mode: none
+    existingSecret: miru-secret
+    httpRoute:
+      enabled: true
+      hostnames:
+        - miru.${SECRET_DOMAIN}
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+    metrics:
+      enabled: true
+      grafanaDashboard:
+        enabled: true
+      serviceMonitor:
+        enabled: true
+    persistence:
+      existingClaim: miru
+    podSecurityContext:
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      runAsGroup: 1000
+      runAsNonRoot: true
+      runAsUser: 1000
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 512Mi
+    server:
+      trustProxyHeaders: true
+    workload:
+      annotations:
+        reloader.stakater.com/auto: "true"
