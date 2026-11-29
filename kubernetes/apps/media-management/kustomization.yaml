@@ -13,6 +13,7 @@ resources:
   - ./flaresolverr/ks.yaml
   - ./plexanilistsync/ks.yaml
   - ./maintainerr/ks.yaml
+  - ./miru/ks.yaml
   - ./prowlarr/ks.yaml
   - ./pvcs/ks.yaml
   - ./radarr/ks.yaml
