@@ -44,6 +44,8 @@ spec:
               target:
                 group: helm.toolkit.fluxcd.io
                 kind: HelmRelease
+          # Retry soon when a dependency's new revision is not applied yet (per-app artifacts skip the revision check)
+          retryInterval: 2m
       target:
         group: kustomize.toolkit.fluxcd.io
         kind: Kustomization
