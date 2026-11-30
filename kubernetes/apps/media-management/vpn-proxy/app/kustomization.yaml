@@ -13,4 +13,3 @@ generatorOptions:
 resources:
   - ./ciliumnetworkpolicy.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml

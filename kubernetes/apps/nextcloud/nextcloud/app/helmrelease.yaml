@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: nextcloud
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: nextcloud
+    spec:
+      ref:
+        tag: 9.4.6
+      url: oci://ghcr.io/nextcloud/helm/nextcloud
   interval: 1h
   values:
     cronjob:

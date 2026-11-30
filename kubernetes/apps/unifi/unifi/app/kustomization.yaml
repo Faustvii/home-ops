@@ -7,4 +7,3 @@ resources:
   - ./certificate.yaml
   - ./helmrelease.yaml
   - ./httproute.yaml
-  - ./ocirepository.yaml

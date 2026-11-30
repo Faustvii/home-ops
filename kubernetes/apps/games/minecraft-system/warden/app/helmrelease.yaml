@@ -5,9 +5,17 @@ kind: HelmRelease
 metadata:
   name: warden
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: warden
+    spec:
+      ref:
+        tag: 0.1.0
+      url: oci://ghcr.io/faustvii/charts/warden
+      verify:
+        matchOIDCIdentity:
+          - issuer: "^https://token.actions.githubusercontent.com$"
+            subject: "^https://github.com/Faustvii/warden/.*$"
+        provider: cosign
   interval: 1h
   values:
     namespaces:

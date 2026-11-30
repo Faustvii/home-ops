@@ -6,9 +6,12 @@ metadata:
   name: wyoming-piper
   namespace: home
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: wyoming-piper
+    spec:
+      ref:
+        tag: 5.3.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   dependsOn: []
 

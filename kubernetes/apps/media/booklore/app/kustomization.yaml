@@ -6,5 +6,4 @@ resources:
   - ./pocketidusergroup.yaml
   - ./pocketidoidcclient.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./externalsecret.yaml

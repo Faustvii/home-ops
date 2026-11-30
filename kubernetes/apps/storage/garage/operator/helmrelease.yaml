@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: garage-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: garage-operator
+    spec:
+      ref:
+        tag: 0.9.4
+      url: oci://ghcr.io/rajsinghtech/charts/garage-operator
   interval: 1h
   values:
     resources:

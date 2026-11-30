@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: nfs-connector
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: nfs-connector
+    spec:
+      ref:
+        tag: 5.3.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     defaultPodOptions:

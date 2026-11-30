@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app snmp-exporter
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: snmp-exporter
+    spec:
+      ref:
+        tag: 9.21.1
+      url: oci://ghcr.io/prometheus-community/charts/prometheus-snmp-exporter
   interval: 1h
   values:
     fullnameOverride: *app

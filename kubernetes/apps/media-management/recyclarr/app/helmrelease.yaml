@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app recyclarr
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: recyclarr
+    spec:
+      ref:
+        tag: 5.3.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     defaultPodOptions:
