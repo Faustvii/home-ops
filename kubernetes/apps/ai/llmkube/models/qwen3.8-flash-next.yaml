@@ -113,7 +113,7 @@ spec:
     - name: models
       persistentVolumeClaim:
         claimName: llmkube-strix-cache
-  image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.37.0@sha256:9548e9946c18cab9d135dd5dc2fad47e7bae0285d6240c100bb36a855bb1d4dc
+  image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.38.1@sha256:5a8127b92935f89954c87d0f394baf2d29bb2a84957baf2e3759da97503040f0
   modelRef: qwen3.8-flash-next
   nodeSelector:
     kubernetes.io/hostname: talos-04
