@@ -23,6 +23,7 @@ spec:
         - kustomize-controller
         - helm-controller
         - notification-controller
+        - source-watcher
       kustomize:
         patches:
           - # Enable in-memory kustomize builds
