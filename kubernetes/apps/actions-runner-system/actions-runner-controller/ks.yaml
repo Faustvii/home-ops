@@ -10,9 +10,8 @@ spec:
   path: ./kubernetes/apps/actions-runner-system/actions-runner-controller/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: actions-runner-controller
   targetNamespace: *namespace
   wait: true
 ---
@@ -29,7 +28,6 @@ spec:
   path: ./kubernetes/apps/actions-runner-system/actions-runner-controller/runners
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: actions-runner-controller
   targetNamespace: *namespace

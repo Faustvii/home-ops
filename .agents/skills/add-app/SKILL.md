@@ -59,9 +59,8 @@ spec:
               kind: Secret
     prune: true
     sourceRef:
-        kind: GitRepository
-        name: flux-system
-        namespace: flux-system
+        kind: ExternalArtifact
+        name: <app> # the ArtifactGenerator publishes one per app directory
     targetNamespace: *namespace
 ```
 
