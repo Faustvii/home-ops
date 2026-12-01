@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rajsinghtech/garage-operator/refs/heads/main/schemas/garagebucket_v1beta1.json
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageBucket
+metadata:
+  annotations:
+    # Kept when the app is removed; delete it by hand to drop the backups.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  name: ${APP}-postgres
+spec:
+  clusterRef:
+    name: garage
+    namespace: storage
+  quotas:
+    maxSize: ${DATABASE_BUCKET_SIZE:=20Gi}

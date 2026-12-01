@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: postgres-${DATABASE_OWNER:=${APP}}
+spec:
+  cluster:
+    name: ${APP}-postgres
+  comment: "${APP} user"
+  databaseRoleReclaimPolicy: ${DATABASE_RECLAIM_POLICY:=delete}
+  login: true
+  name: ${DATABASE_OWNER:=${APP}}
+  passwordSecret:
+    name: ${APP}-postgres
+  superuser: false
