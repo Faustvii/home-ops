@@ -10,7 +10,6 @@ spec:
   path: ./kubernetes/apps/observability/prometheus-operator-crds/app
   prune: false
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: prometheus-operator-crds
   targetNamespace: *namespace

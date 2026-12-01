@@ -18,9 +18,8 @@ spec:
   path: ./kubernetes/apps/network/multus/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: multus
   targetNamespace: *namespace
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -36,9 +35,8 @@ spec:
   path: ./kubernetes/apps/network/multus/networks
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: multus
   targetNamespace: *namespace
   wait: true
 ---
@@ -55,7 +53,6 @@ spec:
   path: ./kubernetes/apps/network/multus/reconciler
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: multus
   targetNamespace: *namespace
