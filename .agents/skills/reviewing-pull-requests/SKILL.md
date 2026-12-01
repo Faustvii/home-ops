@@ -103,12 +103,12 @@ the take, with the search that came up empty, is enough.
 
 ### Renovate's rules
 
-`.renovaterc.json5` is the source for how Renovate treats this update:
-its `automerge` rules say whether the PR merges on its own, in which case
-the review is the last look before the merge; its `groupName` rules say
-which PRs move several packages at once, each of which the review
-covers; its labels and the shared preset's `!` on a major update should
-agree with the title, and drift between them is worth a note.
+`.renovaterc.json5` and the files under `.renovate/` are the source for
+how Renovate treats this update: its `automerge` rules say whether the PR
+merges on its own, in which case the review is the last look before the
+merge; its `groupName` rules say which PRs move several packages at once,
+each of which the review covers. Read only those files: do not fetch the
+shared presets they extend.
 
 ## A change under `kubernetes/`
 
