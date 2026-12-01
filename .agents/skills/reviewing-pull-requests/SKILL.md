@@ -107,8 +107,11 @@ the take, with the search that came up empty, is enough.
 how Renovate treats this update: its `automerge` rules say whether the PR
 merges on its own, in which case the review is the last look before the
 merge; its `groupName` rules say which PRs move several packages at once,
-each of which the review covers. Read only those files: do not fetch the
-shared presets they extend.
+each of which the review covers. The `type/*` label comes from
+`.renovate/labels.json5` here and the breaking `!` from the PR title:
+compare the two, and note a major without `!` or a `!` on a patch or
+digest. Neither needs the shared presets these files extend: do not fetch
+them.
 
 ## A change under `kubernetes/`
 
