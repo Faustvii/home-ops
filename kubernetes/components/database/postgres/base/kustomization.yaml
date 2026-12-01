@@ -3,5 +3,7 @@
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 # The app's Database and DatabaseRole, on the cluster named by CLUSTER in ks.yaml.
+# The Kustomization reads the app's ExternalArtifact. Its name defaults to APP.
+# Set DATABASE_ARTIFACT when the app directory has another name.
 resources:
   - ./ks.yaml
