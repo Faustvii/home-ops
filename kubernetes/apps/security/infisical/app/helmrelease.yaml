@@ -8,7 +8,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 0.167.17
+        tag: 0.167.18
       url: oci://ghcr.io/home-operations/charts-mirror/infisical-standalone-postgres
       verify:
         provider: cosign
