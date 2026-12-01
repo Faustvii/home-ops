@@ -19,8 +19,6 @@ spec:
     replicas: 2
 
     config:
-      # This registry supplies konflate for repository reviews.
-      aquaRegistryUrl: https://raw.githubusercontent.com/Faustvii/agent-tools/main/registry.yaml
       webUrl: https://${APP}.${SECRET_DOMAIN}
       reviewWorkers: 1
       comments:
@@ -107,11 +105,7 @@ spec:
           - name: release-please
             expr: 'pr.labels.exists(l, l.name == "autorelease: pending")'
       egress:
-        allow:
-          - "*"
-          # Envoy's external gateway serves konflate over HTTPS. Kritika's
-          # egress proxy requires an explicit allow for private addresses.
-          - 192.168.10.23
+        allow: ["*"]
         deny: ["*.internal"]
 
     envFrom:
@@ -142,13 +136,6 @@ spec:
           resources:
             requests: { cpu: 10m, memory: 256Mi }
             limits: { memory: 2Gi }
-          containers:
-            - name: runner
-              env:
-                - name: KONFLATE_URL
-                  value: https://konflate.${SECRET_DOMAIN}
-                - name: KONFLATE_HIDE_URL
-                  value: "true"
 
     database:
       owner:
