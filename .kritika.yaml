@@ -39,6 +39,15 @@ rules:
   - id: renovate
     when: [{ name: renovate, expr: pr.headRef.startsWith("renovate/") }]
     file: .kritika/renovate.md
+review:
+  agents:
+    - name: sol
+      model: plan/~sol-latest
+      fallback: modelrouter/self-qwen3.8-flash-next
+      effort: medium
+      when:
+        - name: sol-label
+          expr: 'pr.labels.exists(l, l.name == "sol")'
 skills:
   scope:
     add-app:
