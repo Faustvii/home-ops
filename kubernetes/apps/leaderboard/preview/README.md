@@ -11,7 +11,7 @@ gets its own live deployment. When the PR closes, Flux deletes the preview.
 2. The `pull_request` webhook starts a reconcile of the
    `ResourceSetInputProvider`. The provider exports one input for each labeled
    PR.
-3. The `ResourceSet` renders one `OCIRepository` and one `HelmRelease`
+3. The `ResourceSet` renders one `HelmRelease`
    (`pr-<id>-preview`) for each input, in the namespace `leaderboard-previews`.
 4. CI reports the deployment status and preview link through GitHub deployments.
 
@@ -26,7 +26,7 @@ kubernetes/apps/leaderboard/preview/           # namespace: leaderboard
 ├── ks.yaml
 └── app/
     ├── rsip.yaml            # PR provider, filtered on the `preview` label
-    ├── rset.yaml            # per-PR OCIRepository + HelmRelease template
+    ├── rset.yaml            # per-PR HelmRelease template
     ├── webhook.yaml         # webhook token + Receiver
     ├── externalsecret.yaml  # GitHub App credentials
     └── rbac.yaml            # SA/preview-applier
