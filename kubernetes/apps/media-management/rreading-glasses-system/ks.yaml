@@ -13,6 +13,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      DATABASE_ARTIFACT: rreading-glasses-system
       DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
       DATABASE_BUCKET_SIZE: 150Gi
       DATABASE_RETENTION: 7d
@@ -41,6 +42,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      DATABASE_ARTIFACT: rreading-glasses-system
       DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
       DATABASE_BUCKET_SIZE: 150Gi
       DATABASE_RETENTION: 7d
