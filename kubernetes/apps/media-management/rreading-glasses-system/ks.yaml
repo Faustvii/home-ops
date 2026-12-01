@@ -13,7 +13,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      DATABASE_ARTIFACT: rreading-glasses-system
+      DATABASE_ARTIFACT: &artifact rreading-glasses-system
       DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
       DATABASE_BUCKET_SIZE: 150Gi
       DATABASE_RETENTION: 7d
@@ -25,7 +25,7 @@ spec:
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: rreading-glasses-system
+    name: *artifact
   targetNamespace: *namespace
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -42,7 +42,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      DATABASE_ARTIFACT: rreading-glasses-system
+      DATABASE_ARTIFACT: &artifact rreading-glasses-system
       DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
       DATABASE_BUCKET_SIZE: 150Gi
       DATABASE_RETENTION: 7d
@@ -54,7 +54,7 @@ spec:
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: rreading-glasses-system
+    name: *artifact
   targetNamespace: *namespace
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
