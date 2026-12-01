@@ -34,7 +34,6 @@ kubernetes/apps/<namespace>/<app>/
 ├── ks.yaml
 └── app/
     ├── kustomization.yaml
-    ├── ocirepository.yaml
     ├── helmrelease.yaml
     ├── externalsecret.yaml      # only if secrets
     └── resources/               # only if config files
@@ -105,7 +104,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
     - ./externalsecret.yaml # only if secrets
-    - ./ocirepository.yaml
     - ./helmrelease.yaml
 ```
 
@@ -122,32 +120,15 @@ generatorOptions:
         kustomize.toolkit.fluxcd.io/substitute: disabled
 ```
 
-### app/ocirepository.yaml
+### app/helmrelease.yaml
 
-```yaml
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/source.toolkit.fluxcd.io/ocirepository_v1.json
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-    name: <app>
-spec:
-    interval: 15m
-    layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
-    ref:
-        tag: <version>
-    url: oci://ghcr.io/bjw-s-labs/helm/app-template
-```
+The chart is an inline `OCIRepository` template. helm-controller creates the `OCIRepository` (named `<namespace>-<app>`) with the HelmRelease interval and the Helm chart layer, so set only `ref.tag` and `url`.
 
 **Never hardcode `<version>` from memory** — use the version the rest of the repo is on:
 
 ```bash
-/usr/bin/grep -h "tag:" kubernetes/apps/*/*/app/ocirepository.yaml | sort | uniq -c | sort -rn | head -1
+/usr/bin/grep -h -B2 "url: oci://ghcr.io/bjw-s-labs/helm/app-template" kubernetes/apps/*/*/app/helmrelease.yaml | /usr/bin/grep "tag:" | sort | uniq -c | sort -rn | head -1
 ```
-
-### app/helmrelease.yaml
 
 ```yaml
 ---
@@ -157,9 +138,12 @@ kind: HelmRelease
 metadata:
     name: <app>
 spec:
-    chartRef:
+    chart:
         kind: OCIRepository
-        name: <app>
+        spec:
+            ref:
+                tag: <version>
+            url: oci://ghcr.io/bjw-s-labs/helm/app-template
     interval: 30m
     values:
         controllers:

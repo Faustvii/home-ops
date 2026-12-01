@@ -26,7 +26,7 @@ Whenever asked to sort these files, follow these instructions:
 
 ## HelmReleases based on app-template
 
-This section gives instructions specifically for HelmReleases that are based on the `app-template` chart. These can be identified by the presence of a sidecar `ocirepository.yaml` file that references `oci://ghcr.io/bjw-s-labs/helm/app-template` in the `url` field.
+This section gives instructions specifically for HelmReleases that are based on the `app-template` chart. These can be identified by `spec.chart.spec.url: oci://ghcr.io/bjw-s-labs/helm/app-template`.
 
 ### Sorting rules
 
@@ -35,7 +35,7 @@ Whenever asked to sort these files, follow these instructions:
 - Whenever there is an `enabled` field, it should be the first field within its section, unless a more specific rule below dictates otherwise.
 
 - The items within the `spec` section should be sorted as follows:
-    - `chartRef`
+    - `chart`
     - `interval`
     - `dependsOn`
     - `install`
@@ -96,9 +96,8 @@ Unless a more specific rule applies, keys within any section should be ordered a
 
 **Before sorting, verify the chart is app-template based:**
 
-1. Check for a sidecar `ocirepository.yaml` file
-2. Confirm the `url` field contains `oci://ghcr.io/bjw-s-labs/helm/app-template`
-3. If not app-template, do not apply these sorting rules
+1. Check that `spec.chart.spec.url` is `oci://ghcr.io/bjw-s-labs/helm/app-template`
+2. If not app-template, do not apply these sorting rules
 
 **Decision tree for sorting HelmRelease fields:**
 

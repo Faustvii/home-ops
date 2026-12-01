@@ -4,9 +4,17 @@ kind: HelmRelease
 metadata:
   name: &app infisical
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: infisical
+    spec:
+      ref:
+        tag: 0.167.17
+      url: oci://ghcr.io/home-operations/charts-mirror/infisical-standalone-postgres
+      verify:
+        provider: cosign
+        matchOIDCIdentity:
+          - issuer: "^https://token.actions.githubusercontent.com$"
+            subject: "^https://github.com/home-operations/charts-mirror.*$"
   install:
     remediation:
       retries: 3

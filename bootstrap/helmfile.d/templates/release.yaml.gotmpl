@@ -1,4 +1,10 @@
 {{- $path := .Release.Labels | get "path" (printf "%s/app" .Release.Name) -}}
-{{- $oci := fromYaml (readFile (printf "../../kubernetes/apps/%s/%s/ocirepository.yaml" .Release.Namespace $path)) -}}
-chart: {{ $oci.spec.url }}
-version: {{ $oci.spec.ref.tag }}
+{{- $file := printf "kubernetes/apps/%s/%s/helmrelease.yaml" .Release.Namespace $path -}}
+{{- $hr := fromYaml (readFile (printf "../../%s" $file)) -}}
+{{- $url := dig "spec" "chart" "spec" "url" "" $hr -}}
+{{- $tag := dig "spec" "chart" "spec" "ref" "tag" "" $hr -}}
+{{- if not (and $url $tag) -}}
+{{- fail (printf "%s: spec.chart.spec.url or ref.tag is missing, bootstrap needs an inline OCIRepository chart" $file) -}}
+{{- end -}}
+chart: {{ $url }}
+version: {{ $tag }}

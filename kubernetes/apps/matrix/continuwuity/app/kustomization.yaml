@@ -12,7 +12,6 @@ generatorOptions:
   disableNameSuffixHash: true
 resources:
   # - gatus.yaml
-  - ocirepository.yaml
   - externalsecret.yaml
   - helmrelease.yaml
   - httproutefilter.yaml

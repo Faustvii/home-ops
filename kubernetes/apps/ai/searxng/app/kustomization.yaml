@@ -13,5 +13,4 @@ generatorOptions:
   disableNameSuffixHash: true
 resources:
   - ./externalsecret.yaml
-  - ./ocirepository.yaml
   - ./helmrelease.yaml

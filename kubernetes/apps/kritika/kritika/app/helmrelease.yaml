@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: kritika
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: kritika
+    spec:
+      ref:
+        tag: 0.0.130
+      url: oci://ghcr.io/home-operations/charts/kritika
   interval: 1h
   values:
     deploymentAnnotations:

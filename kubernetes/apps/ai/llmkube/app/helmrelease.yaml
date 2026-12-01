@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: llmkube
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: llmkube
+    spec:
+      ref:
+        tag: 0.10.19
+      url: oci://ghcr.io/home-operations/charts-mirror/llmkube
   interval: 30m
   values:
     controllerManager:

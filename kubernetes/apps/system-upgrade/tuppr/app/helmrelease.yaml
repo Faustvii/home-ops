@@ -4,8 +4,11 @@ kind: HelmRelease
 metadata:
   name: tuppr
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: tuppr
+    spec:
+      ref:
+        tag: 0.5.15
+      url: oci://ghcr.io/home-operations/charts/tuppr
   interval: 1h
   values:

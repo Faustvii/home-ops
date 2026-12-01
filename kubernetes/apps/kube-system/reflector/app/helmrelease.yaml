@@ -5,7 +5,10 @@ kind: HelmRelease
 metadata:
   name: &app reflector
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      ref:
+        tag: 10.0.81
+      url: oci://ghcr.io/emberstack/helm-charts/reflector
   interval: 1h

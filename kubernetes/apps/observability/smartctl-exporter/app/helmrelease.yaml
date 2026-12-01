@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app smartctl-exporter
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: smartctl-exporter
+    spec:
+      ref:
+        tag: 0.19.3
+      url: oci://ghcr.io/prometheus-community/charts/prometheus-smartctl-exporter
   interval: 1h
   values:
     fullnameOverride: *app

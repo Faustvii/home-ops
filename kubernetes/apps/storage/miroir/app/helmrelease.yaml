@@ -4,9 +4,12 @@ kind: HelmRelease
 metadata:
   name: miroir
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: miroir
+    spec:
+      ref:
+        tag: 0.12.15
+      url: oci://ghcr.io/home-operations/charts/miroir
   install:
     crds: CreateReplace
   interval: 1h
