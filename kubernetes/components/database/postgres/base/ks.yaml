@@ -12,6 +12,9 @@ spec:
   dependsOn:
     - name: cnpg
       namespace: database
+  # Orphan: removing this Kustomization must not drop the database. The app's
+  # <app>-database Kustomization takes over the Database and DatabaseRole.
+  deletionPolicy: Orphan
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Database
