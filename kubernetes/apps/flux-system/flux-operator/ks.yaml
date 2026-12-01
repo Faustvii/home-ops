@@ -14,9 +14,30 @@ spec:
       - kind: Secret
         name: cluster-secrets
   prune: true
+  # If source-watcher is down, point both Kustomizations at the flux-system GitRepository to apply a fix from Git
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: flux-operator
   targetNamespace: *namespace
   wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app flux-instance
+  namespace: &namespace flux-system
+spec:
+  dependsOn:
+    - name: flux-operator
+  interval: 1h
+  path: ./kubernetes/apps/flux-system/flux-operator/instance
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
+  prune: true
+  # Same artifact as flux-operator, so this still waits for flux-operator to apply the same revision
+  sourceRef:
+    kind: ExternalArtifact
+    name: flux-operator
+  targetNamespace: *namespace
