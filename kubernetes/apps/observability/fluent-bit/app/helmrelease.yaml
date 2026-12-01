@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 0.58.3
+        tag: 0.59.0
       url: oci://ghcr.io/fluent/helm-charts/fluent-bit
   interval: 1h
   values:
