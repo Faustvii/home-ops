@@ -12,6 +12,7 @@ spec:
     name: victorialogs
     type: victoriametrics-logs-datasource
     url: http://vlsingle-vl.observability.svc.cluster.local:9428
+    isDefault: true
   instanceSelector:
     matchLabels:
       dashboards: grafana
