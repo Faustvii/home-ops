@@ -138,7 +138,10 @@ spec:
         log_statements:
           - context: log
             statements:
+              # Only needed by the container parser and recombine
               - delete_key(log.attributes, "log.file.path")
+              # CRI full/partial tag: always F once the container parser joined the partial lines
+              - delete_key(log.attributes, "logtag")
 
           # 1. Strip ANSI colors, then structured bodies to attributes: JSON, then logfmt
           - context: log
