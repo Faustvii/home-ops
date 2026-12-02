@@ -12,7 +12,7 @@
     "tools": {
       "aqua:anchore/grype": "v0.122.1",
       "aqua:anchore/syft": "v1.57.2",
-      "aqua:home-operations/flate": "v0.8.0"
+      "aqua:home-operations/flate": "v0.8.2"
     },
     "tools_claim": "shrieker-tools",
     "transfer_claim": "shrieker-transfer",
