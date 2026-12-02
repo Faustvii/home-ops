@@ -105,7 +105,6 @@ spec:
             - k8s.cronjob.name
             - k8s.job.name
             - container.image.name
-            - container.image.tag
             - service.namespace
             - service.name
             - service.version
@@ -151,12 +150,18 @@ spec:
               - replace_pattern(log.body, "\\x1b\\[[0-9;]*m", "")
           - context: log
             conditions:
-              - IsString(log.body) and IsMatch(log.body, "^\\s*\\{")
+              # Only bodies that start with { and end with }: skips truncated JSON lines
+              - IsString(log.body) and IsMatch(log.body, "(?s)^\\s*\\{.*\\}\\s*$")
             statements:
               - merge_maps(log.attributes, ParseJSON(log.body), "upsert")
+              # VictoriaLogs rejects the whole entry when a field name is over 128 bytes.
+              # Only for bodies with a very long key (URLs as keys): flatten, then drop those keys.
+              - flatten(log.attributes) where IsMatch(log.body, "\"[^\"]{100,}\"\\s*:")
+              - delete_matching_keys(log.attributes, "^.{129,}$") where IsMatch(log.body, "\"[^\"]{100,}\"\\s*:")
           - context: log
             conditions:
-              - IsString(log.body) and not IsMatch(log.body, "^\\s*\\{") and IsMatch(log.body, "(^|\\s)(level|lvl|msg)=")
+              # Only lines that start with key=value (slog, logrus, zap logfmt): skips plain text with a key=value inside
+              - IsString(log.body) and IsMatch(log.body, "^[A-Za-z_][\\w.-]*=") and IsMatch(log.body, "(^|\\s)(level|lvl|msg)=")
             statements:
               - merge_maps(log.attributes, ParseKeyValue(log.body), "upsert")
 
