@@ -83,8 +83,11 @@ spec:
         send_batch_size: 1024
         timeout: 5s
 
-      # Apps that send their logs over OTLP set the pod annotation
-      # logs.home.arpa/otlp-container: <container name>, so their stdout is not ingested twice
+      # Pod annotations for noisy pods (all optional, generic):
+      #   logs.home.arpa/otlp-container: <container>  the app sends OTLP logs: drop that container's stdout
+      #   logs.home.arpa/min-severity: debug|info|warn|error  drop lines below this level
+      #   logs.home.arpa/dedup: "true"  fold identical lines within 10s into one line with log_count
+      #   logs.home.arpa/sample: "<1-100>"  keep this percentage of the lines
       filter/otlp-apps:
         error_mode: ignore
         logs:
@@ -113,10 +116,34 @@ spec:
             - tag_name: logs.otlp_container
               key: logs.home.arpa/otlp-container
               from: pod
+            - tag_name: logs.min_severity
+              key: logs.home.arpa/min-severity
+              from: pod
+            - tag_name: logs.dedup
+              key: logs.home.arpa/dedup
+              from: pod
+            - tag_name: logs.sample
+              key: logs.home.arpa/sample
+              from: pod
         pod_association:
           - sources:
               - from: resource_attribute
                 name: k8s.pod.uid
+
+      # Lines without a detected level are kept
+      filter/min-severity:
+        error_mode: ignore
+        logs:
+          log_record:
+            - resource.attributes["logs.min_severity"] == "info" and log.severity_number != SEVERITY_NUMBER_UNSPECIFIED and log.severity_number < SEVERITY_NUMBER_INFO
+            - resource.attributes["logs.min_severity"] == "warn" and log.severity_number != SEVERITY_NUMBER_UNSPECIFIED and log.severity_number < SEVERITY_NUMBER_WARN
+            - resource.attributes["logs.min_severity"] == "error" and log.severity_number != SEVERITY_NUMBER_UNSPECIFIED and log.severity_number < SEVERITY_NUMBER_ERROR
+            - resource.attributes["logs.min_severity"] == "debug" and log.severity_number != SEVERITY_NUMBER_UNSPECIFIED and log.severity_number < SEVERITY_NUMBER_DEBUG
+
+      log_dedup:
+        interval: 10s
+        conditions:
+          - resource.attributes["logs.dedup"] == "true"
 
       memory_limiter:
         check_interval: 1s
@@ -127,8 +154,36 @@ spec:
       resource:
         attributes:
           - {key: logs.otlp_container, action: delete}
+          - {key: logs.min_severity, action: delete}
+          - {key: logs.dedup, action: delete}
+          - {key: logs.sample, action: delete}
           - {key: k8s.pod.uid, action: delete}
           - {key: k8s.container.restart_count, action: delete}
+
+      # The sampling percentage comes from the record: lines without sampling.priority are kept
+      probabilistic_sampler:
+        sampling_percentage: 100
+        sampling_priority: sampling.priority
+        attribute_source: record
+        from_attribute: sampling.key
+        fail_closed: false
+
+      transform/sample:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            conditions:
+              - resource.attributes["logs.sample"] != nil
+            statements:
+              - set(log.attributes["sampling.priority"], Double(resource.attributes["logs.sample"]))
+              # Random input for the sampler: the time the line was read, plus the line
+              - set(log.attributes["sampling.key"], Concat([String(log.observed_time_unix_nano), String(log.body)], ""))
+      transform/sample-cleanup:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            statements:
+              - delete_matching_keys(log.attributes, "^sampling\\.(priority|key|randomness|threshold)$")
 
       # Generic rules only: no rules for one app.
       # Map the common level and message conventions to the OTel log data model.
@@ -234,5 +289,16 @@ spec:
       pipelines:
         logs:
           receivers: [file_log]
-          processors: [memory_limiter, k8s_attributes, filter/otlp-apps, resource, transform/normalize, batch]
+          processors:
+            - memory_limiter
+            - k8s_attributes
+            - filter/otlp-apps
+            - transform/normalize
+            - filter/min-severity
+            - log_dedup
+            - transform/sample
+            - probabilistic_sampler
+            - transform/sample-cleanup
+            - resource
+            - batch
           exporters: [otlp_http]
