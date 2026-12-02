@@ -155,6 +155,10 @@ spec:
               - IsString(log.body) and IsMatch(log.body, "(?s)^\\s*\\{.*\\}\\s*$")
             statements:
               - merge_maps(log.attributes, ParseJSON(log.body), "upsert")
+              # VictoriaLogs rejects the whole entry when a field name is over 128 bytes.
+              # Only for bodies with a very long key (URLs as keys): flatten, then drop those keys.
+              - flatten(log.attributes) where IsMatch(log.body, "\"[^\"]{100,}\"\\s*:")
+              - delete_matching_keys(log.attributes, "^.{129,}$") where IsMatch(log.body, "\"[^\"]{100,}\"\\s*:")
           - context: log
             conditions:
               # Only lines that start with key=value (slog, logrus, zap logfmt): skips plain text with a key=value inside
