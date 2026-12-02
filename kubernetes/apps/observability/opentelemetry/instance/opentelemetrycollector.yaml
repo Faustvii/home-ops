@@ -6,7 +6,7 @@ metadata:
   name: otel
 spec:
   # contrib: the k8s distribution has no tcp_log receiver for the Talos logs
-  image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.164.0
+  image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.166.0
   serviceAccount: otel-k8s-attributes
   observability:
     metrics:
