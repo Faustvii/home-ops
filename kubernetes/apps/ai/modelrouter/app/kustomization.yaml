@@ -6,5 +6,6 @@ resources:
   - ./externalsecret.yaml
   - ./modelrouter.yaml
   - ./httproute.yaml
+  - ./desktop.yaml
   - ./securitypolicy.yaml
   - ./networkpolicy.yaml

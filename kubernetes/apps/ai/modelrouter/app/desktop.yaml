@@ -1,0 +1,74 @@
+---
+# The desktop backend (radiance on faust-desktop) behind envoy-internal, so
+# a request fails fast when the desktop is off. The router-proxy sets no
+# connect timeout of its own: straight to 192.168.1.100 a request waits for
+# the kernel's TCP timeout (~127s) before the router falls back to Strix.
+# Through envoy it gets a 503 after connectTimeout, which the router counts
+# as a failure and quarantines for proxy.quarantineDuration.
+apiVersion: v1
+kind: Service
+metadata:
+  name: desktop-llm
+spec:
+  ports:
+    - name: http
+      port: 18080
+      protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/discovery.k8s.io/endpointslice_v1.json
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: desktop-llm
+  labels:
+    kubernetes.io/service-name: desktop-llm
+addressType: IPv4
+ports:
+  - name: http
+    port: 18080
+    protocol: TCP
+endpoints:
+  - addresses:
+      - 192.168.1.100
+    conditions:
+      ready: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: desktop-llm
+  annotations:
+    gatus.home-operations.com/enabled: "false"
+spec:
+  hostnames:
+    - desktop-llm.${SECRET_DOMAIN}
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+  rules:
+    - backendRefs:
+        - name: desktop-llm
+          port: 18080
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: desktop-llm
+spec:
+  # Replaces the gateway's own policy for this route, so its retries do not
+  # multiply the connect timeout, and the request timeout is repeated here
+  # for long generations. A non-streamed request sends no bytes until the
+  # generation ends: streamIdleTimeout (Envoy's default is 5m) matches the
+  # router's 20m backend timeout.
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: desktop-llm
+  timeout:
+    tcp:
+      connectTimeout: 3s
+    http:
+      requestTimeout: 0s
+      streamIdleTimeout: 20m

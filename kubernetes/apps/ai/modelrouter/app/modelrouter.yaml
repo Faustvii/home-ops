@@ -29,12 +29,14 @@ spec:
     # Qwen3.8-Flash-Next on radiance (docker) on faust-desktop, 2x R9700.
     # Best effort: the desktop is not always on, so this is never the
     # defaultRoute. The router appends the request path (/v1/...) to url.
+    # Reached through envoy-internal (desktop.yaml) so it fails in seconds
+    # when the desktop is off.
     - name: desktop-qwen3-8-flash-next
       displayName: desktop-qwen3.8-flash-next
       tier: local
       external:
         provider: openai
-        url: http://192.168.1.100:18080
+        url: https://desktop-llm.${SECRET_DOMAIN}
         model: qwen3.8-next-flash
       timeout: 20m
       capabilities:
@@ -67,7 +69,10 @@ spec:
     #     crosses the 120s DEFAULT and 502s with "timeout awaiting response
     #     headers" BEFORE the 20m dispatch deadline is ever reached.
     responseHeaderTimeout: 20m
-    quarantineDuration: 1s
+    # How long a failed backend is skipped. Global: a Strix failure while
+    # the desktop is off fails every request for this long. Each retry of
+    # an offline desktop costs desktop.yaml's 3s connect timeout.
+    quarantineDuration: 10s
   policy:
     auditLog:
       sink: stdout
