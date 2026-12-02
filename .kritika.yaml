@@ -4,7 +4,7 @@
 ignore: ["**/?*.sops.*"]
 tools:
   # renovate: datasource=github-releases depName=home-operations/flate
-  "aqua:home-operations/flate": v0.8.1
+  "aqua:home-operations/flate": v0.8.2
 rules:
   # Started from onedr0p/home-ops' renovate rule. Ordered steps with an end:
   # the open-ended version had the agent read upstream source file by file,
