@@ -5,6 +5,12 @@ kind: OpenTelemetryCollector
 metadata:
   name: otel
 spec:
+  # contrib: the k8s distribution has no tcp_log receiver for the Talos logs
+  image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.164.0
+  serviceAccount: otel-k8s-attributes
+  observability:
+    metrics:
+      enableMetrics: true
   config:
     exporters:
       debug: {}
@@ -20,12 +26,69 @@ spec:
         metrics_endpoint: http://vmsingle-vmks.observability.svc.cluster.local:8428/opentelemetry/v1/metrics
 
     processors:
-      deltatocumulative:
+      batch:
+        send_batch_size: 1024
+        timeout: 5s
+      delta_to_cumulative:
         max_stale: 5m
+      # Talos logs carry their node in a log attribute: move it to the resource
+      groupbyattrs/talos:
+        keys: [host.name, service.name, service.namespace]
+      k8s_attributes:
+        auth_type: serviceAccount
+        passthrough: false
+        extract:
+          metadata:
+            - k8s.namespace.name
+            - k8s.pod.name
+            - k8s.node.name
+            - k8s.container.name
+            - k8s.deployment.name
+            - k8s.statefulset.name
+            - k8s.daemonset.name
+            - k8s.cronjob.name
+            - k8s.job.name
+            - service.namespace
+            - service.name
+            - service.version
+            - service.instance.id
+        pod_association:
+          - sources:
+              - from: resource_attribute
+                name: k8s.pod.ip
+          - sources:
+              - from: resource_attribute
+                name: k8s.pod.uid
+          - sources:
+              - from: connection
       memory_limiter:
         check_interval: 1s
         limit_percentage: 75
         spike_limit_percentage: 15
+      # Based on hbjydev/ops transform/talos
+      transform/talos:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            conditions:
+              - IsString(log.body) and IsMatch(log.body, "^\\{")
+            statements:
+              - merge_maps(log.attributes, ParseJSON(log.body), "upsert")
+              # Service logs: hostname from extraTags. Kernel logs: host.name from the receiver.
+              - set(log.attributes["host.name"], log.attributes["hostname"]) where log.attributes["hostname"] != nil
+              - set(log.attributes["service.name"], log.attributes["talos-service"]) where log.attributes["talos-service"] != nil
+              - set(log.attributes["service.name"], "kernel") where log.attributes["talos-service"] == nil and log.attributes["facility"] != nil
+              - set(log.attributes["service.namespace"], "talos")
+              - set(log.body, log.attributes["msg"]) where log.attributes["msg"] != nil
+              - set(log.time, Time(log.attributes["talos-time"], "%Y-%m-%dT%H:%M:%S.%fZ")) where log.attributes["talos-time"] != nil
+              - set(log.severity_text, ToUpperCase(log.attributes["talos-level"])) where log.attributes["talos-level"] != nil
+              - set(log.severity_number, SEVERITY_NUMBER_DEBUG) where log.severity_text == "DEBUG"
+              - set(log.severity_number, SEVERITY_NUMBER_INFO) where log.severity_text == "INFO"
+              - set(log.severity_number, SEVERITY_NUMBER_WARN) where log.severity_text == "WARN"
+              - set(log.severity_number, SEVERITY_NUMBER_ERROR) where log.severity_text == "ERROR"
+              - set(log.severity_number, SEVERITY_NUMBER_FATAL) where log.severity_text == "DPANIC" or log.severity_text == "PANIC" or log.severity_text == "FATAL"
+              - delete_matching_keys(log.attributes, "^(msg|hostname|talos-level|talos-service|talos-time)$")
+
     receivers:
       otlp:
         protocols:
@@ -33,18 +96,38 @@ spec:
             endpoint: "[::]:4317"
           http:
             endpoint: "[::]:4318"
+      # Talos service logs (json_lines, hostname from extraTags)
+      tcp_log/talos:
+        listen_address: "[::]:6050"
+      # Talos kernel logs have no hostname, so each node has its own port
+      tcp_log/kmsg-talos-01:
+        listen_address: "[::]:6051"
+        attributes: {host.name: talos-01}
+      tcp_log/kmsg-talos-02:
+        listen_address: "[::]:6052"
+        attributes: {host.name: talos-02}
+      tcp_log/kmsg-talos-03:
+        listen_address: "[::]:6053"
+        attributes: {host.name: talos-03}
+      tcp_log/kmsg-talos-04:
+        listen_address: "[::]:6054"
+        attributes: {host.name: talos-04}
 
     service:
       pipelines:
         logs:
           exporters: [otlp_http]
-          processors: [memory_limiter]
+          processors: [memory_limiter, k8s_attributes, batch]
           receivers: [otlp]
+        logs/talos:
+          exporters: [otlp_http]
+          processors: [memory_limiter, transform/talos, groupbyattrs/talos, batch]
+          receivers: [tcp_log/talos, tcp_log/kmsg-talos-01, tcp_log/kmsg-talos-02, tcp_log/kmsg-talos-03, tcp_log/kmsg-talos-04]
         metrics:
           exporters: [otlp_http]
-          processors: [memory_limiter, deltatocumulative]
+          processors: [memory_limiter, k8s_attributes, delta_to_cumulative, batch]
           receivers: [otlp]
         traces:
           exporters: [otlp_grpc]
-          processors: [memory_limiter]
+          processors: [memory_limiter, k8s_attributes, batch]
           receivers: [otlp]

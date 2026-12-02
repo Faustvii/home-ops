@@ -1,0 +1,230 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/opentelemetry.io/opentelemetrycollector_v1beta1.json
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: otel-logs
+spec:
+  mode: daemonset
+  serviceAccount: otel-k8s-attributes
+  observability:
+    metrics:
+      enableMetrics: true
+  tolerations:
+    - operator: Exists
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  env:
+    - name: GOMEMLIMIT
+      value: 400MiB
+    - name: K8S_NODE_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: spec.nodeName
+  # root without capabilities: reads the root-owned pod logs, writes the checkpoints
+  podSecurityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    runAsNonRoot: false
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+  volumes:
+    - name: varlogpods
+      hostPath:
+        path: /var/log/pods
+    - name: storage
+      hostPath:
+        path: /var/lib/otel-logs
+        type: DirectoryOrCreate
+  volumeMounts:
+    - name: varlogpods
+      mountPath: /var/log/pods
+      readOnly: true
+    - name: storage
+      mountPath: /var/lib/otel-logs
+
+  config:
+    extensions:
+      file_storage:
+        directory: /var/lib/otel-logs
+
+    receivers:
+      file_log:
+        include: [/var/log/pods/*/*/*.log]
+        exclude: [/var/log/pods/observability_otel-logs-collector-*/*/*.log]
+        # Read positions are kept in file_storage, so start_at only applies to new files
+        start_at: beginning
+        storage: file_storage
+        # The container parser needs the path; the normalize step removes it
+        include_file_path: true
+        include_file_name: false
+        retry_on_failure:
+          enabled: true
+        operators:
+          # CRI format, partial lines, k8s.* resource attributes from the file path
+          - type: container
+            id: container-parser
+          # Indented lines (stack traces, tracebacks) belong to the line before
+          - type: recombine
+            combine_field: body
+            is_first_entry: body matches "^\\S"
+            source_identifier: attributes["log.file.path"]
+            max_log_size: 262144
+
+    processors:
+      batch:
+        send_batch_size: 1024
+        timeout: 5s
+
+      # Apps that send their logs over OTLP set the pod annotation
+      # logs.home.arpa/otlp-container: <container name>, so their stdout is not ingested twice
+      filter/otlp-apps:
+        error_mode: ignore
+        logs:
+          log_record:
+            - resource.attributes["logs.otlp_container"] != nil and resource.attributes["logs.otlp_container"] == resource.attributes["k8s.container.name"]
+
+      k8s_attributes:
+        auth_type: serviceAccount
+        passthrough: false
+        filter:
+          node_from_env_var: K8S_NODE_NAME
+        extract:
+          metadata:
+            - k8s.node.name
+            - k8s.deployment.name
+            - k8s.statefulset.name
+            - k8s.daemonset.name
+            - k8s.cronjob.name
+            - k8s.job.name
+            - container.image.name
+            - container.image.tag
+            - service.namespace
+            - service.name
+            - service.version
+            - service.instance.id
+          annotations:
+            - tag_name: logs.otlp_container
+              key: logs.home.arpa/otlp-container
+              from: pod
+        pod_association:
+          - sources:
+              - from: resource_attribute
+                name: k8s.pod.uid
+
+      memory_limiter:
+        check_interval: 1s
+        limit_percentage: 75
+        spike_limit_percentage: 15
+
+      # VictoriaLogs makes every resource attribute a stream field: drop the per-instance ones
+      resource:
+        attributes:
+          - {key: logs.otlp_container, action: delete}
+          - {key: k8s.pod.uid, action: delete}
+          - {key: k8s.container.restart_count, action: delete}
+
+      # Generic rules only: no rules for one app.
+      # Map the common level and message conventions to the OTel log data model.
+      transform/normalize:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            statements:
+              - delete_key(log.attributes, "log.file.path")
+
+          # 1. Strip ANSI colors, then structured bodies to attributes: JSON, then logfmt
+          - context: log
+            conditions:
+              - IsString(log.body)
+            statements:
+              - replace_pattern(log.body, "\\x1b\\[[0-9;]*m", "")
+          - context: log
+            conditions:
+              - IsString(log.body) and IsMatch(log.body, "^\\s*\\{")
+            statements:
+              - merge_maps(log.attributes, ParseJSON(log.body), "upsert")
+          - context: log
+            conditions:
+              - IsString(log.body) and not IsMatch(log.body, "^\\s*\\{") and IsMatch(log.body, "(^|\\s)(level|lvl|msg)=")
+            statements:
+              - merge_maps(log.attributes, ParseKeyValue(log.body), "upsert")
+
+          # 2. Find the level and map it to severity. One group, because log.cache is reset between groups.
+          #    Order: structured keys, then plain-text conventions from the most to the least specific.
+          #    Levels: text names, single letters (klog), pino/bunyan numbers.
+          - context: log
+            conditions:
+              - log.severity_number == SEVERITY_NUMBER_UNSPECIFIED
+            statements:
+              - set(log.cache["level"], log.attributes["level"])
+              - set(log.cache["level"], log.attributes["lvl"]) where log.cache["level"] == nil
+              - set(log.cache["level"], log.attributes["severity"]) where log.cache["level"] == nil
+              - set(log.cache["level"], log.attributes["levelname"]) where log.cache["level"] == nil
+              - set(log.cache["level"], log.attributes["log.level"]) where log.cache["level"] == nil
+              - set(log.cache["level"], log.attributes["@l"]) where log.cache["level"] == nil
+              # klog: I1202 10:00:00.000000
+              - merge_maps(log.cache, ExtractPatterns(log.body, "^(?P<level>[IWEF])\\d{4} \\d{2}:\\d{2}:\\d{2}"), "upsert") where log.cache["level"] == nil and IsString(log.body)
+              # .NET console: info: / fail:
+              - merge_maps(log.cache, ExtractPatterns(log.body, "^(?P<level>trce|dbug|info|warn|fail|crit):\\s"), "upsert") where log.cache["level"] == nil and IsString(log.body)
+              # After a timestamp, any case: "2026-12-02T10:00:00Z info", "2026-12-02 10:00:00 - DEBUG"
+              - merge_maps(log.cache, ExtractPatterns(log.body, "^\\d\\S*(?:\\s+\\d\\S*)?\\s+(?:-\\s+)?(?P<level>(?i:trace|trc|debug|dbg|info|inf|information|notice|warn|warning|wrn|error|err|eror|fatal|ftl|crit|critical|panic))[:\\s]"), "upsert") where log.cache["level"] == nil and IsString(log.body)
+              # Delimited, any case: [info], <WARN>, (Error), |WARN|, [thread/INFO]
+              - merge_maps(log.cache, ExtractPatterns(log.body, "^(?:\\S+\\s+){0,6}?\\S*?[\\[<(|](?:[^\\]\\s|]*/)?(?P<level>(?i:trace|trc|debug|dbg|info|inf|information|notice|warn|warning|wrn|error|err|eror|fatal|ftl|crit|critical|panic))[\\]>)|]"), "upsert") where log.cache["level"] == nil and IsString(log.body)
+              # A bare level word only in upper or title case, so "no error found" stays unset
+              - merge_maps(log.cache, ExtractPatterns(log.body, "^(?:\\S+\\s+){0,6}?(?P<level>TRACE|Trace|TRC|DEBUG|Debug|DBG|INFO|Info|INF|NOTICE|Notice|WARN|Warn|WARNING|Warning|WRN|ERROR|Error|ERR|FATAL|Fatal|FTL|CRIT|CRITICAL|Critical|PANIC|Panic)(?:[:\\s]|$)"), "upsert") where log.cache["level"] == nil and IsString(log.body)
+              - set(log.cache["level"], ToLowerCase(String(log.cache["level"]))) where log.cache["level"] != nil
+              - set(log.severity_number, SEVERITY_NUMBER_TRACE) where log.cache["level"] != nil and IsMatch(log.cache["level"], "^(trace|trc|trce|t|10)$")
+              - set(log.severity_number, SEVERITY_NUMBER_DEBUG) where log.cache["level"] != nil and IsMatch(log.cache["level"], "^(debug|dbg|dbug|d|20)$")
+              - set(log.severity_number, SEVERITY_NUMBER_INFO) where log.cache["level"] != nil and IsMatch(log.cache["level"], "^(info|inf|information|informational|notice|i|30)$")
+              - set(log.severity_number, SEVERITY_NUMBER_WARN) where log.cache["level"] != nil and IsMatch(log.cache["level"], "^(warn|warning|wrn|w|40)$")
+              - set(log.severity_number, SEVERITY_NUMBER_ERROR) where log.cache["level"] != nil and IsMatch(log.cache["level"], "^(error|err|eror|fail|e|50)$")
+              - set(log.severity_number, SEVERITY_NUMBER_FATAL) where log.cache["level"] != nil and IsMatch(log.cache["level"], "^(fatal|ftl|f|crit|critical|panic|dpanic|alert|emerg|60)$")
+              - set(log.severity_text, "TRACE") where log.severity_number == SEVERITY_NUMBER_TRACE
+              - set(log.severity_text, "DEBUG") where log.severity_number == SEVERITY_NUMBER_DEBUG
+              - set(log.severity_text, "INFO") where log.severity_number == SEVERITY_NUMBER_INFO
+              - set(log.severity_text, "WARN") where log.severity_number == SEVERITY_NUMBER_WARN
+              - set(log.severity_text, "ERROR") where log.severity_number == SEVERITY_NUMBER_ERROR
+              - set(log.severity_text, "FATAL") where log.severity_number == SEVERITY_NUMBER_FATAL
+              - delete_matching_keys(log.attributes, "^(level|lvl|severity|levelname|log\\.level|@l)$") where log.severity_number != SEVERITY_NUMBER_UNSPECIFIED
+
+          # 3. Message to body
+          - context: log
+            statements:
+              - set(log.cache["msg_key"], "msg") where IsString(log.attributes["msg"])
+              - set(log.cache["msg_key"], "message") where log.cache["msg_key"] == nil and IsString(log.attributes["message"])
+              - set(log.cache["msg_key"], "@m") where log.cache["msg_key"] == nil and IsString(log.attributes["@m"])
+              - set(log.body, log.attributes[log.cache["msg_key"]]) where log.cache["msg_key"] != nil
+              - delete_key(log.attributes, log.cache["msg_key"]) where log.cache["msg_key"] != nil
+
+          # 4. Trace correlation
+          - context: log
+            statements:
+              - set(log.cache["trace_id"], log.attributes["trace_id"])
+              - set(log.cache["trace_id"], log.attributes["traceId"]) where log.cache["trace_id"] == nil
+              - set(log.cache["trace_id"], log.attributes["trace.id"]) where log.cache["trace_id"] == nil
+              - set(log.trace_id.string, log.cache["trace_id"]) where IsString(log.cache["trace_id"]) and IsMatch(log.cache["trace_id"], "^[0-9a-f]{32}$")
+
+    exporters:
+      otlp_http:
+        compression: gzip
+        encoding: proto
+        logs_endpoint: http://vlsingle-vl.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
+        sending_queue:
+          enabled: true
+          storage: file_storage
+
+    service:
+      extensions: [file_storage]
+      pipelines:
+        logs:
+          receivers: [file_log]
+          processors: [memory_limiter, k8s_attributes, filter/otlp-apps, resource, transform/normalize, batch]
+          exporters: [otlp_http]

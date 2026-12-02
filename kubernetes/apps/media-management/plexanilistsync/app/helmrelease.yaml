@@ -16,6 +16,8 @@ spec:
     defaultPodOptions:
       annotations:
         instrumentation.opentelemetry.io/inject-sdk: observability/instrumentation
+        # Logs arrive over OTLP; otel-logs skips this container's stdout
+        logs.home.arpa/otlp-container: app
         instrumentation.opentelemetry.io/container-names: app
       securityContext:
         fsGroup: 1000
