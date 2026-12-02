@@ -72,7 +72,7 @@ spec:
     # How long a failed backend is skipped. Global: a Strix failure while
     # the desktop is off fails every request for this long. Each retry of
     # an offline desktop costs desktop.yaml's 3s connect timeout.
-    quarantineDuration: 30s
+    quarantineDuration: 10s
   policy:
     auditLog:
       sink: stdout
