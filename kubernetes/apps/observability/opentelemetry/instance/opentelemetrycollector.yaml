@@ -31,6 +31,13 @@ spec:
         timeout: 5s
       delta_to_cumulative:
         max_stale: 5m
+      # auditd is mostly SELinux AVC records from writes to unlabeled DRBD volumes (permissive),
+      # several times the volume of all pod logs. Read it with talosctl logs auditd instead.
+      filter/talos:
+        error_mode: ignore
+        logs:
+          log_record:
+            - log.attributes["service.name"] == "auditd"
       # Talos logs carry their node in a log attribute: move it to the resource
       groupbyattrs/talos:
         keys: [host.name, service.name, service.namespace]
@@ -80,6 +87,8 @@ spec:
               - set(log.attributes["service.name"], "kernel") where log.attributes["talos-service"] == nil and log.attributes["facility"] != nil
               - set(log.attributes["service.namespace"], "talos")
               - set(log.body, log.attributes["msg"]) where log.attributes["msg"] != nil
+              # Kernel messages end with a newline
+              - replace_pattern(log.body, "\\n+$", "") where IsString(log.body)
               - set(log.time, Time(log.attributes["talos-time"], "%Y-%m-%dT%H:%M:%S.%fZ")) where log.attributes["talos-time"] != nil
               - set(log.severity_text, ToUpperCase(log.attributes["talos-level"])) where log.attributes["talos-level"] != nil
               - set(log.severity_number, SEVERITY_NUMBER_DEBUG) where log.severity_text == "DEBUG"
@@ -121,7 +130,7 @@ spec:
           receivers: [otlp]
         logs/talos:
           exporters: [otlp_http]
-          processors: [memory_limiter, transform/talos, groupbyattrs/talos, batch]
+          processors: [memory_limiter, transform/talos, filter/talos, groupbyattrs/talos, batch]
           receivers: [tcp_log/talos, tcp_log/kmsg-talos-01, tcp_log/kmsg-talos-02, tcp_log/kmsg-talos-03, tcp_log/kmsg-talos-04]
         metrics:
           exporters: [otlp_http]
