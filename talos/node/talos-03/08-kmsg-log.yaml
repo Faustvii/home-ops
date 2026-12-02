@@ -1,0 +1,5 @@
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: otel
+# Port 6053 identifies talos-03: kernel logs carry no hostname
+url: tcp://10.43.0.50:6053/

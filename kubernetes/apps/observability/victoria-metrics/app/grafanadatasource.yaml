@@ -9,8 +9,21 @@ spec:
     access: proxy
     jsonData:
       maxLines: 250
+      # Log levels and trace IDs from the OTel log fields (otel-logs, otel gateway)
+      otelPreset:
+        enabled: true
+        # trace_id in a log links to the trace in the Jaeger datasource
+        tracesDatasourceUid: jaeger
+        detection:
+          traceIdField: trace_id
+          severity:
+            # severity_number: one scale for all sources (OTLP apps send "Information", otel-logs "INFO")
+            field: severity_number
+            valueCase: number
+            source: manual
     name: victorialogs
     type: victoriametrics-logs-datasource
+    uid: victorialogs
     url: http://vlsingle-vl.observability.svc.cluster.local:9428
     isDefault: true
   instanceSelector:
@@ -42,6 +55,40 @@ spec:
     type: tempo
     uid: tempo
     url: http://vtsingle-vt.observability.svc.cluster.local:10428/select/tempo
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadatasource_v1beta1.json
+# VictoriaTraces through its Jaeger API: the main query API (the Tempo API is experimental)
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDatasource
+metadata:
+  name: victoriatraces-jaeger
+spec:
+  datasource:
+    access: proxy
+    jsonData:
+      nodeGraph:
+        enabled: true
+      tracesToLogsV2:
+        datasourceUid: victorialogs
+        customQuery: true
+        # $$ escapes the Flux postBuild substitution
+        query: 'trace_id:="$${__trace.traceId}"'
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+      tracesToMetrics:
+        datasourceUid: prometheus
+        spanEndTimeShift: "2m"
+        spanStartTimeShift: "-2m"
+        tags:
+          - key: service.name
+            value: service
+    name: jaeger
+    type: jaeger
+    uid: jaeger
+    url: http://vtsingle-vt.observability.svc.cluster.local:10428/select/jaeger
   instanceSelector:
     matchLabels:
       dashboards: grafana

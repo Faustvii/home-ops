@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
+# Talos machined sends its logs here from the host network (talos/all/11-logging.yaml.tpl,
+# talos/node/*/*-kmsg-log.yaml). The host has no cluster DNS, so the ClusterIP is pinned.
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-talos
+spec:
+  type: ClusterIP
+  clusterIP: 10.43.0.50
+  selector:
+    app.kubernetes.io/component: opentelemetry-collector
+    app.kubernetes.io/instance: observability.otel
+  ports:
+    - {name: talos, port: 6050, targetPort: 6050, protocol: TCP}
+    - {name: kmsg-talos-01, port: 6051, targetPort: 6051, protocol: TCP}
+    - {name: kmsg-talos-02, port: 6052, targetPort: 6052, protocol: TCP}
+    - {name: kmsg-talos-03, port: 6053, targetPort: 6053, protocol: TCP}
+    - {name: kmsg-talos-04, port: 6054, targetPort: 6054, protocol: TCP}
