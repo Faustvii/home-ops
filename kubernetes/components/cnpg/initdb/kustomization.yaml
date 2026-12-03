@@ -10,6 +10,8 @@ patches:
   - target:
       group: postgresql.cnpg.io
       kind: Cluster
+      # A regex, matched before Flux substitutes APP, so it escapes ${APP}.
+      name: '\$\{APP\}-postgres'
     patch: |-
       - op: remove
         path: /metadata/annotations/cnpg.io~1skipEmptyWalArchiveCheck
