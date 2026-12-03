@@ -2,12 +2,9 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-# Silo migrations create these three extensions. The app role cannot create
-# them, so the cluster owner creates them first. The overlay omits
-# pg_stat_statements because Silo adds it only when the server preloads it,
-# and CNPG does not preload it.
+# components/cnpg on the Kustomization adds the cluster. Extra roles go here.
 resources:
-  - ../../../../components/database/postgres/base/db
+  - ../../../../components/cnpg/database
 patches:
   - target:
       kind: Database

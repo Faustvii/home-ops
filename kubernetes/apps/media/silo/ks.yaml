@@ -3,11 +3,54 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: silo-database
+  namespace: &namespace media
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: &app silo
+  components:
+    - ../../../../components/cnpg
+  dependsOn:
+    - name: cnpg
+      namespace: database
+    - name: cnpg-catalog
+      namespace: database
+    - name: plugin-barman-cloud
+      namespace: database
+    - name: garage-cluster
+      namespace: storage
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/media/silo/database
+  postBuild:
+    substitute:
+      APP: *app
+      DATABASE_STORAGE: 20Gi
+  # A removed manifest stays on the cluster; delete database objects by hand.
+  prune: false
+  sourceRef:
+    kind: ExternalArtifact
+    name: silo
+  targetNamespace: *namespace
+  timeout: 10m
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: &app silo
   namespace: &namespace media
 spec:
   components:
-    - ../../../../components/database/postgres/standalone
+    - ../../../../components/cnpg/app
     - ../../../../components/kopiur
   dependsOn:
     - name: kopiur
@@ -19,8 +62,6 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      DATABASE_DB_PATH: ./kubernetes/apps/media/silo/db
-      DATABASE_STORAGE: 20Gi
       KOPIUR_CAPACITY: 20Gi
       NAMESPACE: *namespace
     substituteFrom:
