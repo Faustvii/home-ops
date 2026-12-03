@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# For a new app that has no backup yet: list this after components/cnpg.
+# The cluster starts with an empty initdb, and the empty-archive check stays
+# on, so it cannot archive over existing backups. Remove this component after
+# the first base backup, so that a rebuild restores from the backups.
+patches:
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+      # A regex, matched before Flux substitutes APP, so it escapes ${APP}.
+      name: '\$\{APP\}-postgres'
+    patch: |-
+      - op: remove
+        path: /metadata/annotations/cnpg.io~1skipEmptyWalArchiveCheck
+      - op: replace
+        path: /spec/bootstrap
+        value:
+          initdb:
+            database: ${APP}
+            owner: ${DATABASE_OWNER:=${APP}}
+            secret:
+              name: ${APP}-postgres
+      - op: remove
+        path: /spec/externalClusters
