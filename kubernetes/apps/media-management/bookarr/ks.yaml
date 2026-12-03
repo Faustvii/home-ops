@@ -22,7 +22,6 @@ spec:
       APP: *app
       NAMESPACE: *namespace
       KOPIUR_CAPACITY: 5Gi
-      DATABASE_DELETION_POLICY: WaitForTermination
       OIDC_APP_NAME: Bookarr
       OIDC_CALLBACK_PATH: /oauth2/callback
       OIDC_LOGOUT_CALLBACK_PATH: /login
