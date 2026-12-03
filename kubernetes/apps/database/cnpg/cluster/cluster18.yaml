@@ -52,7 +52,9 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: &store garage-store
-        serverName: postgres-v2
+        # Bump on every Postgres major upgrade: pg_upgrade starts a new system
+        # on timeline 1, which the old archive refuses.
+        serverName: postgres-v3
 
   externalClusters:
     - name: source

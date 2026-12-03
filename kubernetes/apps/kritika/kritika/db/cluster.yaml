@@ -58,9 +58,10 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: kritika-garage-store
-        # Bump on every rebuild: a fresh initdb refuses a WAL archive that
-        # already holds another timeline under the same name.
-        serverName: kritika-postgres-v3
+        # Bump on every rebuild and every Postgres major upgrade: a fresh
+        # system refuses a WAL archive that already holds another timeline
+        # under the same name.
+        serverName: kritika-postgres-v4
 
   externalClusters:
     - name: source

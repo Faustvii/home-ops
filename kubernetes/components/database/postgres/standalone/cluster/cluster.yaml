@@ -40,8 +40,9 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: ${APP}-postgres
-        # Bump DATABASE_GENERATION on every rebuild: a fresh initdb refuses a
-        # WAL archive that already holds another timeline under the same name.
+        # Bump DATABASE_GENERATION on every rebuild, or the default in ks.yaml
+        # on every Postgres major upgrade: a fresh system refuses a WAL archive
+        # that already holds another timeline under the same name.
         serverName: ${APP}-postgres-${GENERATION}
 
   monitoring:
