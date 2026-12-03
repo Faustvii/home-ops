@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/clusterimagecatalog_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: ClusterImageCatalog
+metadata:
+  name: postgresql
+spec:
+  # One row per Postgres major. Renovate keeps each row inside its major; add
+  # the next major as a new row by hand. A cluster loads a row extension only
+  # when it lists that extension by name.
+  images:
+    - major: 19
+      image: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:9a7265791a44b34f03d87782b3e727b2b5ced6e0cad518ed14818bd25265a587
+      extensions:
+        - name: vchord
+          image:
+            reference: ghcr.io/home-operations/vchord:1.5.0@sha256:97b4a1aa15b65c29fa97e84b4270cb235e7bd39e80d4a4b2e91d9fa17997566d
+          dynamic_library_path:
+            - /usr/lib/postgresql/19/lib/
+          extension_control_path:
+            - /usr/share/postgresql/19/

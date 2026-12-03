@@ -17,6 +17,13 @@
   ignorePaths: ["**/*.sops.*"],
   packageRules: [
     {
+      description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
       description: "vchord moved to the home-operations build of pgsty/vchord. Ignore the cnpg preset's vchord-scratch pin.",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
