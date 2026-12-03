@@ -51,7 +51,6 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg/app
-    - ../../../../components/database/dragonfly
   dependsOn:
     - name: pocket-id
       namespace: security

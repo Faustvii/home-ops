@@ -8,7 +8,6 @@ metadata:
 spec:
   components:
     - ../../../../components/database/postgres/standalone
-    - ../../../../components/database/dragonfly
   dependsOn:
     - name: cnpg
       namespace: database
