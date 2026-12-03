@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# The app's own "${APP}-postgres" cluster with its Garage bucket and barman
+# backups. Use it on an <app>-database Kustomization in the app's ks.yaml
+# whose path lists components/cnpg/database, and components/cnpg/app on the
+# app's Kustomization. Removing the app deletes its cluster. Its Garage bucket
+# and key stay until you delete the GarageBucket and GarageKey by hand.
+# Variables, with defaults:
+# DATABASE_STORAGE (5Gi), DATABASE_STORAGECLASS (miroir-local),
+# DATABASE_BUCKET_SIZE (20Gi), DATABASE_RETENTION (10d),
+# DATABASE_BACKUP_SCHEDULE (0 15 3 * * *, six-field cron with seconds),
+# DATABASE_GENERATION (v2; bump to v3 etc. after a rebuild, see cluster.yaml),
+# DATABASE_OWNER (APP) and DATABASE_RECLAIM_POLICY (delete).
+resources:
+  - ./garagebucket.yaml
+  - ./garagekey.yaml
+  - ./objectstore.yaml
+  - ./cluster.yaml
+  - ./scheduledbackup.yaml
