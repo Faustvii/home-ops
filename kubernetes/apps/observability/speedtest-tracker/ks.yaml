@@ -14,6 +14,8 @@ spec:
   dependsOn:
     - name: cnpg
       namespace: database
+    - name: cnpg-catalog
+      namespace: database
     - name: plugin-barman-cloud
       namespace: database
     - name: garage-cluster

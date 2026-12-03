@@ -7,11 +7,15 @@ kind: Component
 # whose path lists components/cnpg/database, and components/cnpg/app on the
 # app's Kustomization. Removing the app deletes its cluster. Its Garage bucket
 # and key stay until you delete the GarageBucket and GarageKey by hand.
+# The <app>-database Kustomization must depend on cnpg-catalog (database).
+# The cluster restores from its backups when it is created. For a new app
+# with no backup, also list components/cnpg/initdb, and remove it after the
+# first base backup.
 # Variables, with defaults:
+# CNPG_MAJOR (19, the catalog row and the pg<major> archive folder),
 # DATABASE_STORAGE (5Gi), DATABASE_STORAGECLASS (miroir-local),
 # DATABASE_BUCKET_SIZE (20Gi), DATABASE_RETENTION (10d),
 # DATABASE_BACKUP_SCHEDULE (0 15 3 * * *, six-field cron with seconds),
-# DATABASE_GENERATION (v2; bump to v3 etc. after a rebuild, see cluster.yaml),
 # DATABASE_OWNER (APP) and DATABASE_RECLAIM_POLICY (delete).
 resources:
   - ./garagebucket.yaml

@@ -4,10 +4,21 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: ${APP}-postgres
+  annotations:
+    # A rebuilt cluster restores from the pg<major> folder below and must then
+    # archive to that same folder. The initdb overlay removes this, so a
+    # fresh initdb can never archive over existing backups.
+    cnpg.io/skipEmptyWalArchiveCheck: enabled
 spec:
   instances: 2
 
-  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:9a7265791a44b34f03d87782b3e727b2b5ced6e0cad518ed14818bd25265a587
+  # The image comes from the catalog row for this major. A change of
+  # CNPG_MAJOR starts an in-place major upgrade and moves the archive folder.
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql
+    major: ${CNPG_MAJOR:=19}
 
   primaryUpdateStrategy: unsupervised
   # Switchover rejects an update that changes image and parameters at once;
@@ -28,21 +39,33 @@ spec:
     # volume itself needs no replication.
     storageClass: ${DATABASE_STORAGECLASS:=miroir-local}
 
+  # CNPG reads bootstrap only when it creates the cluster: a rebuild restores
+  # the last base backup and replays the archived WAL. A new app with no
+  # backup yet uses the components/cnpg/initdb overlay instead.
   bootstrap:
-    initdb:
+    recovery:
+      source: ${APP}-postgres-backup
       database: ${APP}
       owner: ${DATABASE_OWNER:=${APP}}
       secret:
         name: ${APP}-postgres
+
+  # pg_upgrade restarts the timeline at 1, so each major archives to its own
+  # folder.
+  externalClusters:
+    - name: ${APP}-postgres-backup
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: ${APP}-postgres
+          serverName: pg${CNPG_MAJOR:=19}
 
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
       parameters:
         barmanObjectName: ${APP}-postgres
-        # Bump DATABASE_GENERATION on every rebuild: a fresh initdb refuses a
-        # WAL archive that already holds another timeline under the same name.
-        serverName: ${APP}-postgres-${DATABASE_GENERATION:=v2}
+        serverName: pg${CNPG_MAJOR:=19}
 
   monitoring:
     enablePodMonitor: true
