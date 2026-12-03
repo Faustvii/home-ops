@@ -11,7 +11,7 @@ spec:
   # VectorChord) is mounted as an image-volume extension and preloaded. The
   # image holds builds for PG 15 to 19, so on a major upgrade only the paths
   # change. The vchord pin in database.yaml moves with this tag.
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:642f8994614f9cd395c59d29092d2c4b6e8d36694b27c76f16a3a5fecfb0343d
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:9a7265791a44b34f03d87782b3e727b2b5ced6e0cad518ed14818bd25265a587
   enableSuperuserAccess: false
 
   postgresql:
@@ -20,9 +20,9 @@ spec:
         image:
           reference: ghcr.io/home-operations/vchord:1.5.0@sha256:97b4a1aa15b65c29fa97e84b4270cb235e7bd39e80d4a4b2e91d9fa17997566d
         dynamic_library_path:
-          - /usr/lib/postgresql/18/lib/
+          - /usr/lib/postgresql/19/lib/
         extension_control_path:
-          - /usr/share/postgresql/18/
+          - /usr/share/postgresql/19/
     shared_preload_libraries:
       - vchord
     # A commit waits for the standby while it is healthy; with the standby
@@ -58,9 +58,10 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: kritika-garage-store
-        # Bump on every rebuild: a fresh initdb refuses a WAL archive that
-        # already holds another timeline under the same name.
-        serverName: kritika-postgres-v3
+        # Bump on every rebuild and every Postgres major upgrade: a fresh
+        # system refuses a WAL archive that already holds another timeline
+        # under the same name.
+        serverName: kritika-postgres-v4
 
   externalClusters:
     - name: source
