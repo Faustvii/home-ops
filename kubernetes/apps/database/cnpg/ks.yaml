@@ -69,6 +69,8 @@ spec:
   dependsOn:
     - name: cnpg
       namespace: *namespace
+    - name: cnpg-catalog
+      namespace: *namespace
     - name: garage-cluster
       namespace: storage
   interval: 1h
