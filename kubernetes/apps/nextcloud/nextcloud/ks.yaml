@@ -3,12 +3,54 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: nextcloud-database
+  namespace: &namespace nextcloud
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: &app nextcloud
+  components:
+    - ../../../../components/cnpg
+  dependsOn:
+    - name: cnpg
+      namespace: database
+    - name: cnpg-catalog
+      namespace: database
+    - name: plugin-barman-cloud
+      namespace: database
+    - name: garage-cluster
+      namespace: storage
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/nextcloud/nextcloud/database
+  postBuild:
+    substitute:
+      APP: *app
+  # A removed manifest stays on the cluster; delete database objects by hand.
+  prune: false
+  sourceRef:
+    kind: ExternalArtifact
+    name: nextcloud
+  targetNamespace: *namespace
+  timeout: 10m
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: &app nextcloud
   namespace: &namespace nextcloud
 spec:
   components:
     - ../../../../components/kopiur
-    - ../../../../components/database/postgres/standalone
+    - ../../../../components/cnpg/app
   dependsOn:
     - name: kopiur
       namespace: storage
@@ -19,7 +61,6 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      DATABASE_STORAGE: 5Gi
       KOPIUR_CAPACITY: 5Gi
       NAMESPACE: *namespace
     substituteFrom:
