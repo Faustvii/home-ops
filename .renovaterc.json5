@@ -17,6 +17,12 @@
   ignorePaths: ["**/*.sops.*"],
   packageRules: [
     {
+      description: "vchord moved to the home-operations build of pgsty/vchord. Ignore the cnpg preset's vchord-scratch pin.",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
+      enabled: false,
+    },
+    {
       description: "Silo tags every main build as build-N. Offer updates weekly.",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/silo-server/silo-server"],
