@@ -15,7 +15,7 @@ spec:
       ensure: present
     - name: vchord
       # CNPG runs ALTER EXTENSION ... UPDATE when this moves; Renovate bumps
-      # it with the vchord image tag in cluster.yaml.
+      # it with the vchord image tag in the cnpg ClusterImageCatalog.
       # renovate: datasource=docker depName=ghcr.io/home-operations/vchord
       version: "1.5.0"
       ensure: present
