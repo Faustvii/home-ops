@@ -3,21 +3,108 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: rreading-glasses-gr-database
+  namespace: &namespace media-management
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: &app rreading-glasses-gr
+  components:
+    - ../../../../components/cnpg
+  dependsOn:
+    - name: cnpg
+      namespace: database
+    - name: cnpg-catalog
+      namespace: database
+    - name: plugin-barman-cloud
+      namespace: database
+    - name: garage-cluster
+      namespace: storage
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/media-management/rreading-glasses-system/database
+  postBuild:
+    substitute:
+      APP: *app
+      DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
+      DATABASE_BUCKET_SIZE: 150Gi
+      DATABASE_RETENTION: 7d
+      DATABASE_STORAGE: 100Gi
+  # A removed manifest stays on the cluster; delete database objects by hand.
+  prune: false
+  sourceRef:
+    kind: ExternalArtifact
+    name: rreading-glasses-system
+  targetNamespace: *namespace
+  timeout: 10m
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: rreading-glasses-hc-database
+  namespace: &namespace media-management
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: &app rreading-glasses-hc
+  components:
+    - ../../../../components/cnpg
+  dependsOn:
+    - name: cnpg
+      namespace: database
+    - name: cnpg-catalog
+      namespace: database
+    - name: plugin-barman-cloud
+      namespace: database
+    - name: garage-cluster
+      namespace: storage
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/media-management/rreading-glasses-system/database
+  postBuild:
+    substitute:
+      APP: *app
+      DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
+      DATABASE_BUCKET_SIZE: 150Gi
+      DATABASE_RETENTION: 7d
+      DATABASE_STORAGE: 100Gi
+  # A removed manifest stays on the cluster; delete database objects by hand.
+  prune: false
+  sourceRef:
+    kind: ExternalArtifact
+    name: rreading-glasses-system
+  targetNamespace: *namespace
+  timeout: 10m
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: &app rreading-glasses-gr
   namespace: &namespace media-management
 spec:
   components:
-    - ../../../../components/database/postgres/standalone
+    - ../../../../components/cnpg/app
   interval: 1h
   path: ./kubernetes/apps/media-management/rreading-glasses-system/goodreads
   postBuild:
     substitute:
       APP: *app
-      DATABASE_ARTIFACT: &artifact rreading-glasses-system
-      DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
-      DATABASE_BUCKET_SIZE: 150Gi
-      DATABASE_RETENTION: 7d
-      DATABASE_STORAGE: 100Gi
       NAMESPACE: *namespace
     substituteFrom:
       - kind: Secret
@@ -25,7 +112,7 @@ spec:
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: *artifact
+    name: rreading-glasses-system
   targetNamespace: *namespace
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -36,17 +123,12 @@ metadata:
   namespace: &namespace media-management
 spec:
   components:
-    - ../../../../components/database/postgres/standalone
+    - ../../../../components/cnpg/app
   interval: 1h
   path: ./kubernetes/apps/media-management/rreading-glasses-system/hardcover
   postBuild:
     substitute:
       APP: *app
-      DATABASE_ARTIFACT: &artifact rreading-glasses-system
-      DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
-      DATABASE_BUCKET_SIZE: 150Gi
-      DATABASE_RETENTION: 7d
-      DATABASE_STORAGE: 100Gi
       NAMESPACE: *namespace
     substituteFrom:
       - kind: Secret
@@ -54,7 +136,7 @@ spec:
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: *artifact
+    name: rreading-glasses-system
   targetNamespace: *namespace
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
