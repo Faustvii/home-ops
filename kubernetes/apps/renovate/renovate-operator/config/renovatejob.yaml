@@ -16,6 +16,8 @@ spec:
             'config:recommended'
           ]
         }
+    - name: RENOVATE_ALLOWED_COMMANDS
+      value: '["^bash \\.renovate/scripts/asf-digest\\.sh kubernetes/apps/games/archisteamfarm/app/helmrelease\\.yaml \\d+(\\.\\d+){3}$"]'
     - name: RENOVATE_REDIS_URL
       value: "redis://dragonfly.database.svc.cluster.local:6379/2"
   image: ghcr.io/renovatebot/renovate:45.12.1@sha256:2b85a6298319d2e1261293e00cec9009cbf47915f69828219e7c87c1b861f8ce
