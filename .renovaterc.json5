@@ -36,6 +36,25 @@
       versioning: "regex:^build-(?<patch>\\d+)$",
       schedule: ["before 6am on Monday"],
     },
+    {
+      description: "ASF image tags do not show pre-releases. Read versions from GitHub releases, which skip pre-releases, then write the image digest back.",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/justarchinet/archisteamfarm"],
+      overrideDatasource: "github-releases",
+      overridePackageName: "JustArchiNET/ArchiSteamFarm",
+      versioning: "docker",
+      postUpgradeTasks: {
+        commands: ["bash .renovate/scripts/asf-digest.sh {{{packageFile}}} {{{newValue}}}"],
+        fileFilters: ["{{{packageFile}}}"],
+        executionMode: "update",
+      },
+    },
+    {
+      description: "The github-releases digest of ASF is a git commit SHA, not an image digest.",
+      matchDepNames: ["ghcr.io/justarchinet/archisteamfarm"],
+      matchUpdateTypes: ["digest", "pin", "pinDigest"],
+      enabled: false,
+    },
   ],
   suppressNotifications: ["prEditedNotification", "prIgnoreNotification"],
 }
