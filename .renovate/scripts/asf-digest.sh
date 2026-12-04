@@ -7,8 +7,14 @@ file="$1"
 tag="$2"
 repo="justarchinet/archisteamfarm"
 
-token="$(curl -fsSL "https://ghcr.io/token?scope=repository:${repo}:pull" | jq -r .token)"
-digest="$(curl -fsSI \
+token="$(curl -fsSL --retry 3 --retry-connrefused \
+  "https://ghcr.io/token?scope=repository:${repo}:pull" | jq -r '.token // empty')"
+if [[ -z "${token}" ]]; then
+  echo "no GHCR pull token for ${repo}" >&2
+  exit 1
+fi
+
+digest="$(curl -fsSI --retry 3 --retry-connrefused \
   -H "Authorization: Bearer ${token}" \
   -H "Accept: application/vnd.oci.image.index.v1+json" \
   -H "Accept: application/vnd.docker.distribution.manifest.list.v2+json" \
@@ -23,4 +29,7 @@ if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
 fi
 
 sed -i -E "s|^([[:space:]]*tag: )${tag//./\\.}(@[^[:space:]]+)?\$|\1${tag}@${digest}|" "${file}"
-grep -q "tag: ${tag}@${digest}\$" "${file}"
+if ! grep -q "tag: ${tag}@${digest}\$" "${file}"; then
+  echo "could not pin ${tag}@${digest} in ${file}" >&2
+  exit 1
+fi
