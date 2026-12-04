@@ -43,10 +43,37 @@ spec:
         - code
         - tools
         - vision
-  # Both backends serve QFN, so every request tries the desktop first and
-  # falls back to Strix when the desktop is off or fails. Rules run before
-  # the name match, so this also catches requests that name a backend.
+    # Qwen4-35B-A3B on the same radiance server, for the kritika-eval trial.
+    # It needs almost all VRAM of both cards, so radiance unloads QFN for it
+    # and loads QFN again on the next QFN request (about 15 s).
+    - name: desktop-qwen4-35b-a3b
+      displayName: self-qwen4-35b-a3b
+      tier: local
+      external:
+        provider: openai
+        url: https://desktop-llm.${SECRET_DOMAIN}
+        model: qwen4-35b-a3b
+      timeout: 20m
+      capabilities:
+        - code
+        - tools
+        - vision
+  # Qwen4 has no other backend. Fail closed, so a request for it never
+  # falls through to QFN on Strix.
+  # The QFN rule has no match. Both backends serve QFN, so every other
+  # request tries the desktop first and falls back to Strix when the
+  # desktop is off or fails. Rules run before the name match, so this also
+  # catches requests that name a backend.
   rules:
+    - name: qwen4-desktop-only
+      match:
+        models:
+          - self-qwen4-35b-a3b
+      failClosed: true
+      route:
+        strategy: primary-fallback
+        backends:
+          - desktop-qwen4-35b-a3b
     - name: qfn-prefer-desktop
       route:
         strategy: primary-fallback
