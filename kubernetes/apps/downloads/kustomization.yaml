@@ -12,6 +12,7 @@ resources:
   - ./autobrr/ks.yaml
   - ./pvcs/ks.yaml
   - ./qbittorrent/ks.yaml
+  - ./qbittorrent-lab/ks.yaml
   - ./mam-ip-sync/ks.yaml
   - ./openbooks/ks.yaml
   - ./qbooks/ks.yaml
