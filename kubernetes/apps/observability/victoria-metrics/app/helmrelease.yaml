@@ -61,6 +61,16 @@ spec:
               matchers: ['alertname = "InfoInhibitor"']
             - receiver: discord-general
               matchers: ['severity = "critical"']
+            # Warnings that stay firing for 2h. Each alert is its own group, so every
+            # new alert waits the full group_wait. Alerts that resolve before it send nothing.
+            - receiver: discord-general
+              matchers:
+                - 'severity = "warning"'
+                - 'alertname != "CiliumPolicyDrop"'
+              group_by: ["..."]
+              group_wait: 2h
+              group_interval: 2h
+              repeat_interval: 24h
         inhibit_rules:
           - equal: ["alertname", "namespace"]
             source_matchers: ['severity = "critical"']

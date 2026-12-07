@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: container-memory-rules
+spec:
+  groups:
+    - name: container-memory.rules
+      rules:
+        - alert: ContainerMemoryThrashing
+          annotations:
+            summary: >-
+              {{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) thrashes its page cache
+            description: >-
+              {{ $value | humanize }} major page faults per second. The container is near its memory limit
+              and re-reads its files from disk.
+          expr: |-
+            sum by (namespace, pod, container) (
+              rate(container_memory_failures_total{failure_type="pgmajfault", container!=""}[5m])
+            ) > 200
+          for: 30m
+          labels:
+            severity: critical
