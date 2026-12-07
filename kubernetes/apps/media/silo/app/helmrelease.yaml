@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/silo-server/silo-server
-              tag: build-3220@sha256:1388a30a24411f7b6b42fcda562bc4edf8b44333858eedecdea21b1607d41371
+              tag: build-3339@sha256:535352f895b065b83a1e1d8786271e29a7903354cbf318d301a7068321b0de90
             # The image entrypoint runs s6, which starts a bundled PostgreSQL
             # and Redis. Run the binary alone to keep Silo non-root and point
             # it at CNPG and Dragonfly.
