@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 0.9.7
+        tag: 0.9.9
       url: oci://ghcr.io/rajsinghtech/charts/garage-operator
   interval: 1h
   values:
