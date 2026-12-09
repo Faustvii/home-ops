@@ -14,6 +14,12 @@ spec:
   interval: 1h
   values:
     fullnameOverride: *app
+    deployment:
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/envoy-external: allow
+        ingress.netpol.home.arpa/envoy-internal: allow
+        ingress.netpol.home.arpa/host: allow
     logging:
       level: debug
     rbac:
