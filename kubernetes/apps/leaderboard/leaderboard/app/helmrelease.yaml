@@ -38,6 +38,11 @@ spec:
       leaderboard:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            egress.netpol.home.arpa/world-https: allow
+            ingress.netpol.home.arpa/envoy-external: allow
+            ingress.netpol.home.arpa/host: allow
         replicas: 2
         rollingUpdate:
           maxSurge: 1
