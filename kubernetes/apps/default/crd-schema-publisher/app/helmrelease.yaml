@@ -95,3 +95,7 @@ spec:
     extraVolumes:
       - emptyDir: {}
         name: rclone-tmp
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      egress.netpol.home.arpa/garage: allow
+      ingress.netpol.home.arpa/host: allow

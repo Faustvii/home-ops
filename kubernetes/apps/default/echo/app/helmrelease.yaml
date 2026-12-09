@@ -30,6 +30,10 @@ spec:
     monitoring:
       serviceMonitor:
         enabled: true
+    podLabels:
+      ingress.netpol.home.arpa/envoy-external: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     replicaCount: 2
     resources:
       limits:

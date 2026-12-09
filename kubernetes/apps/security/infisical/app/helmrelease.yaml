@@ -19,6 +19,23 @@ spec:
     remediation:
       retries: 3
   interval: 30m
+  postRenderers:
+    # The chart has no value for pod labels.
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: infisical-infisical
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: infisical-infisical
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      egress.netpol.home.arpa/mailpit: allow
   uninstall:
     keepHistory: false
   upgrade:

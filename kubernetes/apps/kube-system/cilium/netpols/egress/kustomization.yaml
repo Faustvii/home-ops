@@ -8,6 +8,7 @@ resources:
   - ./deny-nfs.yaml
   - ./dragonfly.yaml
   - ./dns-only.yaml
+  - ./garage.yaml
   - ./host.yaml
   - ./internet-https.yaml
   - ./internet.yaml

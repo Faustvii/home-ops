@@ -23,6 +23,11 @@ spec:
           type: RuntimeDefault
     controllers:
       ntfy:
+        pod:
+          labels:
+            ingress.netpol.home.arpa/envoy-external: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
         type: statefulset
         statefulset:
           podManagementPolicy: Parallel
