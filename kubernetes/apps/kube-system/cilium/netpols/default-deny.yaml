@@ -16,6 +16,7 @@ spec:
           - home
           - media
           - media-management
+          - znc
   enableDefaultDeny:
     ingress: true
     egress: true
