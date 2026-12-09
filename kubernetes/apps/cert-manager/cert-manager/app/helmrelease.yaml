@@ -12,12 +12,30 @@ spec:
       url: oci://quay.io/jetstack/charts/cert-manager
   interval: 1h
   values:
+    cainjector:
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/observability: allow
     crds:
       enabled: true
     dns01RecursiveNameservers: https://1.1.1.1:443/dns-query,https://1.0.0.1:443/dns-query
     dns01RecursiveNameserversOnly: true
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      egress.netpol.home.arpa/internet-https: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     prometheus:
       enabled: true
       servicemonitor:
         enabled: true
     replicaCount: 1
+    startupapicheck:
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+    webhook:
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
