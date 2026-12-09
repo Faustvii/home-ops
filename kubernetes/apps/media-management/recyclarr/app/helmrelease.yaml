@@ -22,6 +22,13 @@ spec:
         runAsUser: 1000
     controllers:
       *app :
+        pod:
+          labels:
+            egress.netpol.home.arpa/internet-https: allow
+            egress.netpol.home.arpa/radarr: allow
+            egress.netpol.home.arpa/sonarr: allow
+            egress.netpol.home.arpa/sonarr-anime: allow
+            ingress.netpol.home.arpa/host: allow
         containers:
           app:
             image:

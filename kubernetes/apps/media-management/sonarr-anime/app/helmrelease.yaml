@@ -26,7 +26,13 @@ spec:
       *app :
         pod:
           labels:
+            egress.netpol.home.arpa/internet-https: allow
+            egress.netpol.home.arpa/plex: allow
+            egress.netpol.home.arpa/prowlarr: allow
             egress.netpol.home.arpa/qbittorrent: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/sonarr-anime: allow
         containers:
           app:
             image:

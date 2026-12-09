@@ -22,6 +22,11 @@ spec:
         runAsUser: 1000
     controllers:
       *app :
+        pod:
+          labels:
+            egress.netpol.home.arpa/internet: allow
+            ingress.netpol.home.arpa/flaresolverr: allow
+            ingress.netpol.home.arpa/host: allow
         annotations:
           reloader.stakater.com/auto: "true"
         containers:

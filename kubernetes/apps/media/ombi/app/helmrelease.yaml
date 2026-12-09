@@ -19,6 +19,10 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     controllers:
       *app :
+        pod:
+          labels:
+            egress.netpol.home.arpa/radarr: allow
+            egress.netpol.home.arpa/sonarr: allow
         containers:
           app:
             image:

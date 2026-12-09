@@ -22,6 +22,9 @@ spec:
         runAsUser: 1000
     controllers:
       pgweb:
+        pod:
+          labels:
+            egress.netpol.home.arpa/postgres: allow
         annotations:
           reloader.stakater.com/auto: "true"
         containers:

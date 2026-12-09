@@ -27,6 +27,14 @@ spec:
         runAsUser: 1000
     controllers:
       plexanilistsync:
+        pod:
+          labels:
+            egress.netpol.home.arpa/internet-https: allow
+            egress.netpol.home.arpa/otlp: allow
+            egress.netpol.home.arpa/plex: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/plexanilistsync: allow
         annotations:
           reloader.stakater.com/auto: "true"
         containers:

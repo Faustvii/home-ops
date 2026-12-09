@@ -30,7 +30,15 @@ spec:
       bookarr:
         pod:
           labels:
+            egress.netpol.home.arpa/envoy-external: allow
+            egress.netpol.home.arpa/envoy-internal: allow
+            egress.netpol.home.arpa/internet-https: allow
+            egress.netpol.home.arpa/otlp: allow
+            egress.netpol.home.arpa/postgres: allow
             egress.netpol.home.arpa/qbooks: allow
+            ingress.netpol.home.arpa/bookarr: allow
+            ingress.netpol.home.arpa/envoy-external: allow
+            ingress.netpol.home.arpa/host: allow
         annotations:
           reloader.stakater.com/auto: "true"
         rollingUpdate:

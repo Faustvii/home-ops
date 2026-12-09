@@ -22,6 +22,11 @@ spec:
         runAsUser: 1000
     controllers:
       seerr:
+        pod:
+          labels:
+            egress.netpol.home.arpa/radarr: allow
+            egress.netpol.home.arpa/sonarr: allow
+            egress.netpol.home.arpa/sonarr-anime: allow
         annotations:
           reloader.stakater.com/auto: "true"
         containers:

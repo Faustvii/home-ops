@@ -12,6 +12,13 @@ metadata:
 spec:
   instances: 2
 
+  # Labels for the pods and jobs. See ciliumnetworkpolicy.yaml for the rest.
+  inheritedMetadata:
+    labels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
+
   # The image comes from the catalog row for this major. A change of
   # CNPG_MAJOR starts an in-place major upgrade and moves the archive folder.
   imageCatalogRef:

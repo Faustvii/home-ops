@@ -18,6 +18,7 @@ kind: Component
 # DATABASE_BACKUP_SCHEDULE (0 15 3 * * *, six-field cron with seconds),
 # DATABASE_OWNER (APP) and DATABASE_RECLAIM_POLICY (delete).
 resources:
+  - ./ciliumnetworkpolicy.yaml
   - ./garagebucket.yaml
   - ./garagekey.yaml
   - ./objectstore.yaml

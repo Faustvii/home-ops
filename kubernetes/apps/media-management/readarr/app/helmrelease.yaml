@@ -27,7 +27,14 @@ spec:
       *app :
         pod:
           labels:
+            egress.netpol.home.arpa/calibre: allow
+            egress.netpol.home.arpa/internet-https: allow
+            egress.netpol.home.arpa/prowlarr: allow
             egress.netpol.home.arpa/qbooks: allow
+            egress.netpol.home.arpa/rreading-glasses: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/readarr: allow
         annotations:
           reloader.stakater.com/auto: "true"
         containers:

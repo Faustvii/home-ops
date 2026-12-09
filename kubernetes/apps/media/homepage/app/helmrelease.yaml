@@ -25,8 +25,13 @@ spec:
         pod:
           labels:
             egress.netpol.home.arpa/autobrr: allow
+            egress.netpol.home.arpa/prowlarr: allow
             egress.netpol.home.arpa/qbittorrent: allow
             egress.netpol.home.arpa/qbooks: allow
+            egress.netpol.home.arpa/radarr: allow
+            egress.netpol.home.arpa/readarr: allow
+            egress.netpol.home.arpa/sonarr: allow
+            egress.netpol.home.arpa/sonarr-anime: allow
         serviceAccount:
           identifier: homepage
         annotations:

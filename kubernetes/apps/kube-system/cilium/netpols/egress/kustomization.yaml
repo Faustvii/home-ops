@@ -12,5 +12,6 @@ resources:
   - ./internet.yaml
   - ./kubedns.yaml
   - ./observability.yaml
+  - ./postgres.yaml
   - ./world-https.yaml
   - ./world.yaml

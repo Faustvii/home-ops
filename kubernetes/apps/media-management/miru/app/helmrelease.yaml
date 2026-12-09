@@ -31,6 +31,12 @@ spec:
         enabled: true
     persistence:
       existingClaim: miru
+    podLabels:
+      egress.netpol.home.arpa/internet-https: allow
+      egress.netpol.home.arpa/plex: allow
+      ingress.netpol.home.arpa/envoy-internal: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     podSecurityContext:
       fsGroup: 1000
       fsGroupChangePolicy: OnRootMismatch
