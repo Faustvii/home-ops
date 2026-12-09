@@ -123,6 +123,12 @@ spec:
       nextcloudData:
         enabled: true
         existingClaim: nextcloud-data-nfs-pvc
+    podLabels:
+      egress.netpol.home.arpa/dragonfly: allow
+      egress.netpol.home.arpa/internet-https: allow
+      egress.netpol.home.arpa/postgres: allow
+      ingress.netpol.home.arpa/envoy-external: allow
+      ingress.netpol.home.arpa/host: allow
     resources:
       limits:
         memory: 2Gi
