@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-i-a-wyoming-piper
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      ingress.netpol.home.arpa/wyoming-piper: allow
+  ingress:
+    # Home Assistant on the LAN.
+    - fromCIDR:
+        - ${HASS_IP}/32
+      toPorts:
+        - ports:
+            - port: "10200"
+              protocol: TCP

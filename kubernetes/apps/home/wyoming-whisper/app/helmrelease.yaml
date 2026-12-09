@@ -20,6 +20,11 @@ spec:
       wyoming-whisper:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            egress.netpol.home.arpa/internet-https: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/wyoming-whisper: allow
         containers:
           app:
             image:

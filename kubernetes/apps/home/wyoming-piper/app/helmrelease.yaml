@@ -21,6 +21,10 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
+          labels:
+            egress.netpol.home.arpa/internet-https: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/wyoming-piper: allow
           enableServiceLinks: false
           securityContext:
             fsGroup: 1000
