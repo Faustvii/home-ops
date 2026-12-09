@@ -43,6 +43,9 @@ spec:
                     key: uri
                     name: silo-postgres
               REDIS_URL: redis://dragonfly.database.svc.cluster.local:6379
+              # The image ships pg_dump 18 and the server is PG 19. CNPG
+              # barman backups and the WAL archive replace this backup.
+              SILO_SKIP_BACKUP_BEFORE_MIGRATE: "true"
               SILO_PUBLIC_URL: https://silo.${SECRET_DOMAIN}
               TZ: ${TZ}
             envFrom:
