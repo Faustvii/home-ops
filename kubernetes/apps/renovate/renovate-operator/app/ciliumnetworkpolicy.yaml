@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-renovate-crd-install
+spec:
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  # The chart's CRD install hook job. The chart has no value for its pod labels.
+  endpointSelector:
+    matchLabels:
+      batch.kubernetes.io/job-name: renovate-operator-crd-install
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
