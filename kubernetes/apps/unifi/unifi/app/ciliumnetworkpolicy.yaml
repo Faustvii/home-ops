@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-unifi
+spec:
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: unifi
+      app.kubernetes.io/controller: unifi
+  ingress:
+    # UniFi devices on the LAN through the LoadBalancer (192.168.10.62).
+    - fromCIDR:
+        - 192.168.1.0/24
+      toPorts:
+        - ports:
+            # Device inform.
+            - port: "8080"
+              protocol: TCP
+            # STUN.
+            - port: "3478"
+              protocol: UDP
+            # Remote syslog.
+            - port: "5514"
+              protocol: UDP
+            # L3 discovery.
+            - port: "10003"
+              protocol: UDP
+  egress:
+    # SSH to the devices for adoption.
+    - toCIDR:
+        - 192.168.1.0/24
+      toPorts:
+        - ports:
+            - port: "22"
+              protocol: TCP
+    # The internet-https label gives 443. MQTT to the UniFi cloud, and STUN
+    # and WebRTC for remote access, which use random UDP ports.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+      toPorts:
+        - ports:
+            - port: "8883"
+              protocol: TCP
+            - port: "1"
+              endPort: 65535
+              protocol: UDP
