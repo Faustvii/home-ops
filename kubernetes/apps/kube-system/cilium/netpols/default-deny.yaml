@@ -16,6 +16,7 @@ spec:
           - home
           - media
           - media-management
+          - nextcloud
           - znc
   enableDefaultDeny:
     ingress: true
