@@ -40,3 +40,82 @@ spec:
     egress: true
   egress:
     - {}
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-warden-router
+spec:
+  # MinecraftRouter has no field for pod labels, so this policy selects the
+  # router by its own label. Ingress stays with the NetworkPolicies of Warden.
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      warden.faustvii.github.io/router: warden
+  egress:
+    # Players and voice chat to the servers.
+    - toEndpoints:
+        - matchLabels:
+            warden.faustvii.github.io/component: server
+      toPorts:
+        - ports:
+            - port: "25565"
+              protocol: TCP
+            - port: "24454"
+              protocol: UDP
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-warden-operator
+spec:
+  # The chart has no value for pod labels.
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: warden-operator
+  ingress:
+    # Kubelet probes.
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    # The admin API of the router.
+    - toEndpoints:
+        - matchLabels:
+            warden.faustvii.github.io/router: warden
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # RCON and the admin port of the servers.
+    - toEndpoints:
+        - matchLabels:
+            warden.faustvii.github.io/component: server
+      toPorts:
+        - ports:
+            - port: "25575"
+              protocol: TCP
+            - port: "25586"
+              protocol: TCP
