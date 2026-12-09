@@ -19,6 +19,7 @@ spec:
           - media
           - media-management
           - nextcloud
+          - unifi
           - znc
   enableDefaultDeny:
     ingress: true
