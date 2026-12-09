@@ -19,3 +19,33 @@ spec:
         - ports:
             - port: "32400"
               protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-i-a-plex
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      ingress.netpol.home.arpa/plex: allow
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            egress.netpol.home.arpa/plex: allow
+          matchExpressions:
+            - key: io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "32400"
+              protocol: TCP
+    # Direct playback on the LAN through the Plex LoadBalancer (192.168.10.60).
+    - fromCIDR:
+        - 192.168.10.0/24
+      toPorts:
+        - ports:
+            - port: "32400"
+              protocol: TCP

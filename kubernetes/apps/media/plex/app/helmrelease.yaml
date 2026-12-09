@@ -29,6 +29,13 @@ spec:
         runAsUser: 1000
     controllers:
       plex:
+        pod:
+          labels:
+            egress.netpol.home.arpa/envoy-external: allow
+            egress.netpol.home.arpa/internet: allow
+            ingress.netpol.home.arpa/envoy-external: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/plex: allow
         annotations:
           reloader.stakater.com/auto: "true"
         containers:

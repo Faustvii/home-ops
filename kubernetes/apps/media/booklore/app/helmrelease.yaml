@@ -30,6 +30,13 @@ spec:
         runAsUser: 1000
     controllers:
       booklore:
+        pod:
+          labels:
+            egress.netpol.home.arpa/envoy-external: allow
+            egress.netpol.home.arpa/internet-https: allow
+            egress.netpol.home.arpa/postgres: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
         annotations:
           reloader.stakater.com/auto: "true"
         containers:

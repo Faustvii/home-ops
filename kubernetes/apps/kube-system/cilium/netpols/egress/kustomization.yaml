@@ -6,6 +6,7 @@ resources:
   - ./apiserver.yaml
   - ./cluster.yaml
   - ./deny-nfs.yaml
+  - ./dragonfly.yaml
   - ./dns-only.yaml
   - ./host.yaml
   - ./internet-https.yaml

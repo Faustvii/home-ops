@@ -26,6 +26,12 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
+          labels:
+            egress.netpol.home.arpa/dragonfly: allow
+            egress.netpol.home.arpa/internet-https: allow
+            egress.netpol.home.arpa/postgres: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
           terminationGracePeriodSeconds: 120
         containers:
           app:

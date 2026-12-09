@@ -22,6 +22,13 @@ spec:
         runAsUser: 1000
     controllers:
       *app :
+        pod:
+          labels:
+            egress.netpol.home.arpa/envoy-external: allow
+            egress.netpol.home.arpa/internet-https: allow
+            ingress.netpol.home.arpa/calibre-web: allow
+            ingress.netpol.home.arpa/envoy-external: allow
+            ingress.netpol.home.arpa/host: allow
         # Calibre-Web stores proxy trust in app.db; migrate it before adding the Envoy CIDRs.
         initContainers:
           configure-trusted-proxies:

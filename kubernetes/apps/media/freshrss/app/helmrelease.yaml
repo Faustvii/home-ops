@@ -19,6 +19,12 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     controllers:
       *app :
+        pod:
+          labels:
+            egress.netpol.home.arpa/internet: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/freshrss: allow
+            ingress.netpol.home.arpa/host: allow
         annotations:
           reloader.stakater.com/auto: "true"
         containers:

@@ -5,5 +5,4 @@ kind: Kustomization
 resources:
   - ./ciliumnetworkpolicy.yaml
   - ./helmrelease.yaml
-  - ./networkpolicy.yaml
   - ./resourceclaimtemplate.yaml

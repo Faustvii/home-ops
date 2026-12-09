@@ -21,8 +21,12 @@ spec:
       *app :
         pod:
           labels:
+            egress.netpol.home.arpa/internet: allow
+            egress.netpol.home.arpa/plex: allow
             egress.netpol.home.arpa/radarr: allow
             egress.netpol.home.arpa/sonarr: allow
+            ingress.netpol.home.arpa/envoy-external: allow
+            ingress.netpol.home.arpa/host: allow
         containers:
           app:
             image:
