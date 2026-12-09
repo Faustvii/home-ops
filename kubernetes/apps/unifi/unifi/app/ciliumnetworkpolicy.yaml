@@ -53,3 +53,11 @@ spec:
             - port: "1"
               endPort: 65535
               protocol: UDP
+    # Ping for the internet health check.
+    - toCIDR:
+        - 1.1.1.1/32
+        - 8.8.8.8/32
+      icmps:
+        - fields:
+            - type: EchoRequest
+              family: IPv4
