@@ -56,16 +56,14 @@ spec:
               repository: ghcr.io/lemker/unifi-os-server
               tag: v1.8.0@sha256:c0136d42d238b9574d93676aada3f61971ffb6bcbe2a3050627a9fa7ced7c878
             env:
-              HOST_IP:
-                valueFrom:
-                  fieldRef:
-                    fieldPath: status.hostIP
               # The address devices use for set-inform (the LoadBalancer IP)
               UOS_SYSTEM_IP: 192.168.10.62
             lifecycle:
+              # unifi-core calls host.docker.internal:11002 (uos-discovery-client),
+              # which listens on 127.0.0.1 inside the pod.
               postStart:
                 exec:
-                  command: ["/bin/bash", "-c", "echo $HOST_IP host.docker.internal >> /etc/hosts"]
+                  command: ["/bin/bash", "-c", "echo 127.0.0.1 host.docker.internal >> /etc/hosts"]
             probes:
               liveness:
                 enabled: true
