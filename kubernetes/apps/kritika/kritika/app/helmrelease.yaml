@@ -18,7 +18,12 @@ spec:
 
     replicas: 2
 
+    # The chart's Cilium policies cover DNS, the API server, Postgres, the
+    # runners and ingress on 8080/8081. These labels add the in-cluster peers.
     podLabels:
+      # Pocket ID, which resolves to the envoy-external gateway.
+      egress.netpol.home.arpa/envoy-external: allow
+      egress.netpol.home.arpa/modelrouter: allow
       # The embedding server in ai, for the similar-code index.
       egress.netpol.home.arpa/qwen3-embedding: allow
 
@@ -158,15 +163,14 @@ spec:
 
     networkPolicy:
       enabled: true
-      # Keep standard Kubernetes policies; DNS names remain unfiltered.
-      type: default
+      # Filters runner DNS lookups. np-e-a-kubedns leaves runners out, so
+      # its unfiltered rule does not widen this one.
+      type: cilium
       postgres:
         podSelector:
           cnpg.io/cluster: kritika-postgres
-      # 8080: modelrouter and the embedder in the ai namespace.
-      # 10443: in-cluster *.${SECRET_DOMAIN} (e.g. Pocket ID) resolves to
-      # the envoy LB, and Cilium enforces the backend port.
-      egressPorts: [443, 8080, 10443]
+      # Any address on 443. The ai and envoy peers come from podLabels.
+      egressPorts: [443]
 
     monitoring:
       dashboards:

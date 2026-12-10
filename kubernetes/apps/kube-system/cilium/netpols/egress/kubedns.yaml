@@ -7,7 +7,12 @@ metadata:
 spec:
   enableDefaultDeny:
     egress: false
-  endpointSelector: {}
+  # kritika runners get DNS from the kritika chart, which filters the names.
+  # This rule has no filter and would allow every name.
+  endpointSelector:
+    matchExpressions:
+      - key: kritika.home-operations.com/role
+        operator: DoesNotExist
   egress:
     - toEndpoints:
         - matchLabels:

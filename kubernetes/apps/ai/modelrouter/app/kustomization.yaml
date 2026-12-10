@@ -8,4 +8,5 @@ resources:
   - ./httproute.yaml
   - ./desktop.yaml
   - ./securitypolicy.yaml
+  - ./ciliumnetworkpolicy.yaml
   - ./networkpolicy.yaml
