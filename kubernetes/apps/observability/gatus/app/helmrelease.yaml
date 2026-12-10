@@ -32,6 +32,9 @@ spec:
               size: 5Gi
         pod:
           automountServiceAccountToken: true
+          labels:
+            # The postgres endpoint checks postgres-rw:5432 in database.
+            egress.netpol.home.arpa/postgres: allow
         initContainers:
           gatus-sidecar:
             image:

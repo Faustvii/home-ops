@@ -35,6 +35,7 @@ spec:
                 template:
                   metadata:
                     labels:
+                      egress.netpol.home.arpa/dragonfly: allow
                       egress.netpol.home.arpa/mailpit: allow
   uninstall:
     keepHistory: false

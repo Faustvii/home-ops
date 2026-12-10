@@ -12,3 +12,7 @@ spec:
         tag: 0.9.0
       url: oci://ghcr.io/cloudnative-pg/charts/plugin-barman-cloud
   interval: 1h
+  values:
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow

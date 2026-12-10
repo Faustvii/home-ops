@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-dragonfly-operator
+spec:
+  enableDefaultDeny:
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: dragonfly-operator
+  egress:
+    # The admin port of the instances, see np-x-a-dragonfly.
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: dragonfly
+            app: dragonfly
+      toPorts:
+        - ports:
+            - port: "9999"
+              protocol: TCP

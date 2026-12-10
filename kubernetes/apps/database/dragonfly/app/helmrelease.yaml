@@ -13,6 +13,10 @@ spec:
       url: oci://ghcr.io/dragonflydb/dragonfly-operator/helm/dragonfly-operator
   interval: 1h
   values:
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     grafanaDashboard:
       enabled: true
     serviceMonitor:
