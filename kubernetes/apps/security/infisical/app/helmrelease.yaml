@@ -37,6 +37,9 @@ spec:
                     labels:
                       egress.netpol.home.arpa/dragonfly: allow
                       egress.netpol.home.arpa/mailpit: allow
+                      egress.netpol.home.arpa/postgres: allow
+                      ingress.netpol.home.arpa/envoy-internal: allow
+                      ingress.netpol.home.arpa/host: allow
   uninstall:
     keepHistory: false
   upgrade:
@@ -49,6 +52,9 @@ spec:
     infisical:
       containerSecurityContext:
         runAsUser: 1000
+      extraEnv:
+        - name: TELEMETRY_ENABLED
+          value: "false"
       image:
         pullPolicy: IfNotPresent
         repository: infisical/infisical

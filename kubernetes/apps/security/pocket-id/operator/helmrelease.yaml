@@ -15,3 +15,7 @@ spec:
   values:
     instance:
       enabled: false
+    operator:
+      labels:
+        egress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow

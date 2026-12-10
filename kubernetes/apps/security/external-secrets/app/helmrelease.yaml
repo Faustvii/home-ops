@@ -14,14 +14,28 @@ spec:
   interval: 1h
   values:
     certController:
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
       serviceMonitor:
         enabled: true
     grafanaDashboard:
       enabled: true
     leaderElect: true
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      # The ClusterSecretStore reaches Infisical at its envoy-internal address.
+      egress.netpol.home.arpa/envoy-internal: allow
+      ingress.netpol.home.arpa/observability: allow
     serviceMonitor:
       enabled: true
     webhook:
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
       replicaCount: 2
       serviceMonitor:
         enabled: true
