@@ -18,3 +18,17 @@ spec:
         - ports:
             - port: "50000"
               protocol: TCP
+    # talosctl upgrade drains through the cluster endpoint, the API VIP. The
+    # node that holds the VIP sees it as host, the other nodes as a CIDR.
+    - toEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    - toCIDR:
+        - 192.168.10.20/32
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
