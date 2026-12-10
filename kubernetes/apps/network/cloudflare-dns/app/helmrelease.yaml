@@ -10,6 +10,11 @@ spec:
       ref:
         tag: 1.24.0
       url: oci://registry.k8s.io/external-dns/charts/external-dns
+      verify:
+        provider: cosign
+        matchOIDCIdentity:
+          - issuer: ^https://accounts\.google\.com$
+            subject: ^krel-trust@k8s-releng-prod\.iam\.gserviceaccount\.com$
   interval: 1h
   values:
     domainFilters: ["${SECRET_DOMAIN}"]
