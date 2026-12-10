@@ -23,6 +23,7 @@ spec:
           - media-management
           - nextcloud
           - renovate
+          - system-upgrade
           - unifi
           - znc
   enableDefaultDeny:
