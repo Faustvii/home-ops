@@ -12,6 +12,7 @@ spec:
       - key: io.kubernetes.pod.namespace
         operator: In
         values:
+          - actions-runner-system
           - cert-manager
           - default
           - downloads
