@@ -15,6 +15,7 @@ spec:
           - actions-runner-system
           - ai
           - cert-manager
+          - database
           - default
           - downloads
           - games
