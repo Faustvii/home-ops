@@ -27,6 +27,8 @@ spec:
       egress.netpol.home.arpa/apiserver: allow
       # The ClusterSecretStore reaches Infisical at its envoy-internal address.
       egress.netpol.home.arpa/envoy-internal: allow
+      # The GithubAccessToken generator for renovate calls api.github.com.
+      egress.netpol.home.arpa/internet-https: allow
       ingress.netpol.home.arpa/observability: allow
     serviceMonitor:
       enabled: true
