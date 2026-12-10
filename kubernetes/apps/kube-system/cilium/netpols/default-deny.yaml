@@ -18,6 +18,7 @@ spec:
           - database
           - default
           - downloads
+          - flux-system
           - games
           - home
           - kguardian
