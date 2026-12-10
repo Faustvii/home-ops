@@ -22,9 +22,15 @@ spec:
     githubConfigUrl: https://github.com/Faustvii/shelfglade
     maxRunners: 10
     minRunners: 1
+    listenerTemplate:
+      metadata:
+        labels:
+          egress.netpol.home.arpa/apiserver: allow
+          egress.netpol.home.arpa/internet-https: allow
     template:
       metadata:
         labels:
+          egress.netpol.home.arpa/internet-https: allow
           runner: *name
       spec:
         affinity:

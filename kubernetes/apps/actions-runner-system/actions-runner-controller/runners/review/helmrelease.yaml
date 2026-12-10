@@ -21,9 +21,15 @@ spec:
     maxRunners: 3
     # Serves agent-pr-review
     minRunners: 1
+    listenerTemplate:
+      metadata:
+        labels:
+          egress.netpol.home.arpa/apiserver: allow
+          egress.netpol.home.arpa/internet-https: allow
     template:
       metadata:
         labels:
+          egress.netpol.home.arpa/internet-https: allow
           runner: *name
       spec:
         # This runner holds no credentials, so it has no use for an API token either.

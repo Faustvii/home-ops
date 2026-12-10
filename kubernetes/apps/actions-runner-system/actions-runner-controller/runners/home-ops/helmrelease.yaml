@@ -20,9 +20,15 @@ spec:
     githubConfigUrl: https://github.com/Faustvii/home-ops
     maxRunners: 3
     minRunners: 0
+    listenerTemplate:
+      metadata:
+        labels:
+          egress.netpol.home.arpa/apiserver: allow
+          egress.netpol.home.arpa/internet-https: allow
     template:
       metadata:
         labels:
+          egress.netpol.home.arpa/internet-https: allow
           runner: *name
       spec:
         affinity:
