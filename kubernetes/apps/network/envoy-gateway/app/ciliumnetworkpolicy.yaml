@@ -127,7 +127,25 @@ spec:
         - matchExpressions:
             - key: k8s:io.kubernetes.pod.namespace
               operator: In
-              values: ["observability", "storage"]
+              values: ["observability"]
+    # Port-scoped instead of the label, which would admit Envoy on every port.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: storage
+            app.kubernetes.io/name: garage
+            garage.rajsingh.info/cluster: garage
+      toPorts:
+        - ports:
+            - port: "3903"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: storage
+            app.kubernetes.io/name: kopiur-server
+      toPorts:
+        - ports:
+            - port: "51515"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
@@ -213,8 +231,17 @@ spec:
         - matchExpressions:
             - key: k8s:io.kubernetes.pod.namespace
               operator: In
-              values: ["observability", "storage"]
+              values: ["observability"]
     # Port-scoped instead of the label, which would admit Envoy on every port.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: storage
+            app.kubernetes.io/name: garage
+            garage.rajsingh.info/cluster: garage
+      toPorts:
+        - ports:
+            - port: "3902"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: games

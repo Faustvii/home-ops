@@ -21,6 +21,10 @@ spec:
     manageCRDs: true
     metrics:
       disableAuth: true
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     podSecurityContext:
       runAsGroup: 1000
       runAsNonRoot: true

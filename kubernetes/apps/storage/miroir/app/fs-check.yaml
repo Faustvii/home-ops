@@ -1,0 +1,104 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/v1/serviceaccount.json
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: miroir-fs-check-sa
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/role_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: miroir-fs-check
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create"]
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/rolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: miroir-fs-check
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: miroir-fs-check
+subjects:
+  - kind: ServiceAccount
+    name: miroir-fs-check-sa
+    namespace: storage
+---
+# Finds DRBD volumes that the kernel remounted read-only after a network blip.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: miroir-fs-check
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  schedule: "*/15 * * * *"
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            egress.netpol.home.arpa/apiserver: allow
+        spec:
+          activeDeadlineSeconds: 120
+          restartPolicy: Never
+          serviceAccountName: miroir-fs-check-sa
+          securityContext:
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: miroir-fs-check
+              image: ghcr.io/faustvii/containers/playground:main
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  SEL="app.kubernetes.io/name=miroir,app.kubernetes.io/component=agent"
+                  PODS=$(kubectl get pods -n storage -l "$SEL" \
+                    -o jsonpath='{range .items[?(@.status.phase=="Running")]}{.metadata.name}{"\n"}{end}')
+                  [ -n "$PODS" ] || { echo "no running miroir-agent pods found"; exit 1; }
+
+                  damaged=0
+                  for pod in $PODS; do
+                    out=$(kubectl exec -n storage "$pod" -c agent -- sh -c '
+                      for res in $(drbdsetup status 2>/dev/null | grep -oE "^pvc-[a-z0-9-]+"); do
+                        minor=$(drbdsetup show "$res" 2>/dev/null | grep -oE "minor [0-9]+" | grep -oE "[0-9]+" | head -1)
+                        [ -n "$minor" ] || continue
+                        st=$(dumpe2fs -h /dev/drbd$minor 2>/dev/null | grep -i "filesystem state")
+                        case "$st" in *error*) echo "$res =>$st";; esac
+                      done') || { echo "WARN: exec into $pod failed"; exit 1; }
+                    if [ -n "$out" ]; then
+                      echo "$out" | sed "s/^/DAMAGED [$pod] /"
+                      damaged=$((damaged + 1))
+                    fi
+                  done
+
+                  if [ "$damaged" -ne 0 ]; then
+                    echo "RESULT: read-only/damaged miroir volume(s) detected on $damaged node(s)"
+                    echo "Recover: scale the owning controller to 0, wait for 'drbdsetup status <pvc>' open:no, scale to 1."
+                    exit 1
+                  fi
+                  echo "RESULT: all miroir volumes clean"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true

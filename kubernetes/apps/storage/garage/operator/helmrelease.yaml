@@ -13,6 +13,11 @@ spec:
       url: oci://ghcr.io/rajsinghtech/charts/garage-operator
   interval: 1h
   values:
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     resources:
       limits:
         memory: 512Mi

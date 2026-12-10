@@ -1,0 +1,74 @@
+---
+# The GarageCluster has no pod labels field, so Garage gets its own policy.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-garage
+spec:
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: garage
+      garage.rajsingh.info/cluster: garage
+  ingress:
+    # S3 API: labeled clients and the CNPG backups.
+    - fromEndpoints:
+        - matchLabels:
+            egress.netpol.home.arpa/garage: allow
+          matchExpressions: &anyns
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+        - matchLabels:
+            cnpg.io/podRole: instance
+          matchExpressions: *anyns
+      toPorts:
+        - ports:
+            - port: "3900"
+              protocol: TCP
+    # RPC between the Garage nodes.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: garage
+            garage.rajsingh.info/cluster: garage
+      toPorts: &rpc
+        - ports:
+            - port: "3901"
+              protocol: TCP
+    - fromCIDR:
+        - 192.168.10.5/32
+      toPorts: *rpc
+    # Public bucket websites.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "3902"
+              protocol: TCP
+    # Admin API: the operator, the web UI route and metrics.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: garage-operator
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+        - matchLabels:
+            netpol.home.arpa/observability: "true"
+          matchExpressions: *anyns
+      toPorts:
+        - ports:
+            - port: "3903"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: garage
+            garage.rajsingh.info/cluster: garage
+      toPorts: *rpc
+    - toCIDR:
+        - 192.168.10.5/32
+      toPorts: *rpc
