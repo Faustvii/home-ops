@@ -13,6 +13,7 @@ spec:
         operator: In
         values:
           - actions-runner-system
+          - ai
           - cert-manager
           - default
           - downloads
