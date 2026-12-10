@@ -34,7 +34,8 @@ spec:
     template:
       metadata:
         labels:
-          egress.netpol.home.arpa/internet-https: allow
+          # Builds need plain HTTP too: apt mirrors and the CRL/OCSP checks of NuGet signature verification.
+          egress.netpol.home.arpa/internet: allow
           runner: *name
       spec:
         affinity:
