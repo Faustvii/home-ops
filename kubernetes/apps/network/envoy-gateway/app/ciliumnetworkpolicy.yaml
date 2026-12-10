@@ -238,7 +238,7 @@ spec:
         - ports:
             - port: "18000"
               protocol: TCP
-    # Home Assistant through the external namespace.
+    # A service in the external namespace that points at a LAN host.
     - toCIDR:
         - 192.168.1.30/32
       toPorts:
