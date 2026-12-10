@@ -35,6 +35,9 @@ spec:
           labels:
             # The postgres endpoint checks postgres-rw:5432 in database.
             egress.netpol.home.arpa/postgres: allow
+            # Endpoint checks go through both gateways.
+            egress.netpol.home.arpa/envoy-external: allow
+            egress.netpol.home.arpa/envoy-internal: allow
         initContainers:
           gatus-sidecar:
             image:

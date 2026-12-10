@@ -82,3 +82,188 @@ spec:
               protocol: TCP
             - port: "10443"
               protocol: UDP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-envoy-internal
+spec:
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+  ingress:
+    # LAN clients keep their address, because the load balancer runs in DSR mode.
+    - fromEntities:
+        - world
+      toPorts: &listeners
+        - ports:
+            - port: "10080"
+              protocol: TCP
+            - port: "10443"
+              protocol: TCP
+            - port: "10443"
+              protocol: UDP
+    - fromEndpoints:
+        - matchLabels:
+            egress.netpol.home.arpa/envoy-internal: allow
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts: *listeners
+  egress:
+    # Backends opt in with the ingress label.
+    - toEndpoints:
+        - matchLabels:
+            ingress.netpol.home.arpa/envoy-internal: allow
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+    # Temporary: drop each namespace when it is isolated and its backends carry the label.
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values: ["observability", "storage"]
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            control-plane: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    # OIDC calls to Pocket ID resolve to the envoy-external address.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
+    # Services in the external namespace that point at LAN hosts.
+    - toCIDR:
+        - 192.168.1.100/32
+      toPorts:
+        - ports:
+            - port: "18080"
+              protocol: TCP
+    - toCIDR:
+        - 192.168.1.70/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    - toCIDR:
+        - 192.168.10.5/32
+      toPorts:
+        - ports:
+            - port: "444"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-envoy-external
+spec:
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: envoy-external
+  ingress:
+    # LAN clients keep their address, because the load balancer runs in DSR mode.
+    - fromEntities:
+        - world
+      toPorts: &listeners
+        - ports:
+            - port: "10080"
+              protocol: TCP
+            - port: "10443"
+              protocol: TCP
+            - port: "10443"
+              protocol: UDP
+    - fromEndpoints:
+        - matchLabels:
+            egress.netpol.home.arpa/envoy-external: allow
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+        # envoy-internal OIDC calls to Pocket ID.
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      toPorts: *listeners
+  egress:
+    # Backends opt in with the ingress label.
+    - toEndpoints:
+        - matchLabels:
+            ingress.netpol.home.arpa/envoy-external: allow
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+    # Temporary: drop each namespace when it is isolated and its backends carry the label.
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values: ["observability", "storage"]
+    # Port-scoped instead of the label, which would admit Envoy on every port.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: games
+            warden.faustvii.github.io/server: main
+      toPorts:
+        - ports:
+            - port: "8100"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: leaderboard-previews
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            control-plane: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    # Home Assistant through the external namespace.
+    - toCIDR:
+        - 192.168.1.30/32
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-envoy-gateway
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      control-plane: envoy-gateway
+  ingress:
+    # The proxies fetch their configuration over xDS.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/managed-by: envoy-gateway
+            app.kubernetes.io/component: proxy
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP

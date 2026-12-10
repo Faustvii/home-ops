@@ -91,6 +91,8 @@ spec:
     podLabels:
       egress.netpol.home.arpa/envoy-internal: allow
       egress.netpol.home.arpa/llmkube-inference: allow
+      # Envoy reaches only backends that carry this label.
+      ingress.netpol.home.arpa/envoy-internal: allow
       ingress.netpol.home.arpa/host: allow
     # TWO independent timeouts gate a dispatch, and BOTH must be raised:
     #   - backends[].timeout (20m, set on self-qwen3-8-flash-next) = overall dispatch

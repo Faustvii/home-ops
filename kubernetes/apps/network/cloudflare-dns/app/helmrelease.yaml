@@ -31,6 +31,12 @@ spec:
       - --crd-source-kind=DNSEndpoint
       - --gateway-name=envoy-external
     fullnameOverride: *app
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      # The Cloudflare API.
+      egress.netpol.home.arpa/internet-https: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     podAnnotations:
       secret.reloader.stakater.com/reload: *secret
     policy: sync

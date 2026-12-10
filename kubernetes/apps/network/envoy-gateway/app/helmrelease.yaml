@@ -19,5 +19,21 @@ spec:
             deploy:
               type: GatewayNamespace
           type: Kubernetes
+    # The certgen hook Job runs on every upgrade and writes the xDS certificates.
+    certgen:
+      job:
+        pod:
+          labels:
+            egress.netpol.home.arpa/apiserver: allow
+    deployment:
+      pod:
+        labels:
+          egress.netpol.home.arpa/apiserver: allow
+          # OIDC discovery resolves the Pocket ID issuer through envoy-external.
+          egress.netpol.home.arpa/envoy-external: allow
+          # The topology-injector webhook listens on 9443.
+          ingress.netpol.home.arpa/apiserver: allow
+          ingress.netpol.home.arpa/host: allow
+          ingress.netpol.home.arpa/observability: allow
     global:
       imageRegistry: mirror.gcr.io

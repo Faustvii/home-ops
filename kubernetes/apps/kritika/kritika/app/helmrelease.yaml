@@ -26,6 +26,8 @@ spec:
       egress.netpol.home.arpa/modelrouter: allow
       # np-x-a-kritika-postgres admits clients by this label.
       egress.netpol.home.arpa/postgres: allow
+      # Envoy reaches only backends that carry this label.
+      ingress.netpol.home.arpa/envoy-external: allow
       # The embedding server in ai, for the similar-code index.
       egress.netpol.home.arpa/qwen3-embedding: allow
 

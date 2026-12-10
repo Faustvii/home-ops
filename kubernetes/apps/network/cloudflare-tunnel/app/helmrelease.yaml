@@ -14,6 +14,12 @@ spec:
   interval: 1h
   values:
     defaultPodOptions:
+      labels:
+        # QUIC on 7844 TCP/UDP, the API on 443 and DNS-over-TLS on 853.
+        egress.netpol.home.arpa/internet: allow
+        egress.netpol.home.arpa/envoy-external: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
       securityContext:
         runAsGroup: 65534
         runAsNonRoot: true

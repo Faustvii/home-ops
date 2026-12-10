@@ -28,6 +28,10 @@ spec:
                         app.kubernetes.io/managed-by: envoy-gateway
                     topologyKey: kubernetes.io/hostname
                   weight: 100
+          # Ingress from clients and egress to backends are in ciliumnetworkpolicy.yaml.
+          labels:
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
         replicas: 2
       envoyService:
         externalTrafficPolicy: Cluster

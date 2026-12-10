@@ -50,6 +50,10 @@ spec:
       strategy:
         type: Recreate
       template:
+        metadata:
+          labels:
+            # The OIDC token call to Pocket ID goes through envoy-external.
+            egress.netpol.home.arpa/envoy-external: allow
         spec:
           containers:
             - name: grafana

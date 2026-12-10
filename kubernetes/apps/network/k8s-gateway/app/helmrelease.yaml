@@ -13,6 +13,10 @@ spec:
   interval: 1h
   values:
     fullnameOverride: k8s-gateway
+    # LAN DNS and the upstream forward are in ciliumnetworkpolicy.yaml.
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
     replicaCount: 2
     podDisruptionBudget:
       minAvailable: 1

@@ -15,6 +15,8 @@ spec:
   values:
     defaultPodOptions:
       automountServiceAccountToken: true
+      labels:
+        egress.netpol.home.arpa/apiserver: allow
       securityContext:
         runAsGroup: 65534
         runAsNonRoot: true
