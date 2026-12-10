@@ -12,7 +12,56 @@ spec:
         tag: 1.29.2
       url: oci://ghcr.io/kguardian-dev/charts/kguardian
   interval: 30m
+  postRenderers:
+    # The chart has no value for pod labels.
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: kguardian-(broker|evaluator)
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: not-used
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      egress.netpol.home.arpa/apiserver: allow
+                      ingress.netpol.home.arpa/host: allow
+          - target:
+              kind: Deployment
+              name: kguardian-frontend
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: kguardian-frontend
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      ingress.netpol.home.arpa/envoy-internal: allow
+                      ingress.netpol.home.arpa/host: allow
+          - target:
+              kind: Deployment
+              name: kguardian-llm-bridge
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: kguardian-llm-bridge
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      egress.netpol.home.arpa/modelrouter: allow
+                      ingress.netpol.home.arpa/host: allow
   values:
+    telemetry:
+      enabled: false
+
     controller:
       excludedNamespaces:
         - kguardian
