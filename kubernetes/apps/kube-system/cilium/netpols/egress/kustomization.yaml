@@ -15,5 +15,6 @@ resources:
   - ./kubedns.yaml
   - ./observability.yaml
   - ./postgres.yaml
+  - ./talos-api.yaml
   - ./world-https.yaml
   - ./world.yaml

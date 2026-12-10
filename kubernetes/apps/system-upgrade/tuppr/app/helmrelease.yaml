@@ -12,3 +12,13 @@ spec:
       url: oci://ghcr.io/home-operations/charts/tuppr
   interval: 1h
   values:
+    controller:
+      jobPodLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        egress.netpol.home.arpa/talos-api: allow
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      egress.netpol.home.arpa/internet-https: allow
+      egress.netpol.home.arpa/talos-api: allow
+      ingress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
