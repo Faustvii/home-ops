@@ -1,0 +1,91 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# Flux pods reach the artifact servers and the event receiver in this namespace.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-flux-clients
+spec:
+  enableDefaultDeny:
+    egress: false
+  endpointSelector: {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app: source-controller
+        - matchLabels:
+            app: source-watcher
+        - matchLabels:
+            app: notification-controller
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-flux-source-controller
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      app: source-controller
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: kustomize-controller
+        - matchLabels:
+            app: helm-controller
+        - matchLabels:
+            app: source-watcher
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# Serves the ExternalArtifacts that the ArtifactGenerators produce.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-flux-source-watcher
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      app: source-watcher
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: kustomize-controller
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# Every Flux controller and the operator send events here.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-flux-notification-controller
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      app: notification-controller
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/part-of: flux
+        - matchLabels:
+            app.kubernetes.io/name: flux-operator
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP

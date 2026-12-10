@@ -29,6 +29,48 @@ spec:
         - source-watcher
       kustomize:
         patches:
+          - # Network policy labels for every controller
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: all
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      egress.netpol.home.arpa/apiserver: allow
+                      ingress.netpol.home.arpa/host: allow
+            target:
+              kind: Deployment
+          - # Git, OCI, and Helm sources, and Discord alerts
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: internet
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      egress.netpol.home.arpa/internet-https: allow
+            target:
+              kind: Deployment
+              name: (source-controller|notification-controller)
+          - # GitHub webhook receiver
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: notification-controller
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      ingress.netpol.home.arpa/envoy-external: allow
+            target:
+              kind: Deployment
+              name: notification-controller
           - # Enable in-memory kustomize builds
             patch: |
               - op: replace
