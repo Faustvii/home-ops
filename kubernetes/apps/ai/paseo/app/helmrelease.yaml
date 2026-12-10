@@ -35,7 +35,7 @@ spec:
           app:
             image:
               repository: ghcr.io/joryirving/paseo
-              tag: 0.20.2@sha256:10e55ece8894f95e2e0ef804d3ccabc5eee7d513b57b9f09c9675d9d11509898
+              tag: 0.20.3@sha256:c56eab4c119cd9acb6a972db4e2c5ac23e9714926cc21b887f8595e57f7c2d60
             env:
               TZ: ${TZ}
               PASEO_LISTEN: 0.0.0.0:6767
