@@ -28,6 +28,7 @@ spec:
           - media-management
           - nextcloud
           - renovate
+          - security
           - system-upgrade
           - unifi
           - znc
