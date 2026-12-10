@@ -86,6 +86,12 @@ spec:
   # defaultRoute references the k8s-safe name, not the displayName.
   defaultRoute: self-qwen3-8-flash-next
   proxy:
+    # Callers of the router are listed in networkpolicy.yaml. The desktop
+    # backend is reached through envoy-internal.
+    podLabels:
+      egress.netpol.home.arpa/envoy-internal: allow
+      egress.netpol.home.arpa/llmkube-inference: allow
+      ingress.netpol.home.arpa/host: allow
     # TWO independent timeouts gate a dispatch, and BOTH must be raised:
     #   - backends[].timeout (20m, set on self-qwen3-8-flash-next) = overall dispatch
     #     deadline. Proven applied: successful tool calls log timeoutMs=1200000.

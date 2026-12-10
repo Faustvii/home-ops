@@ -18,6 +18,11 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
+          labels:
+            egress.netpol.home.arpa/dragonfly: allow
+            egress.netpol.home.arpa/internet-https: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
           securityContext:
             fsGroup: 977
             fsGroupChangePolicy: "OnRootMismatch"

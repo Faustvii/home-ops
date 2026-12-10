@@ -12,6 +12,27 @@ spec:
         tag: 0.11.0
       url: oci://ghcr.io/home-operations/charts-mirror/llmkube
   interval: 30m
+  postRenderers:
+    # The chart has no value for pod labels.
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: llmkube-controller-manager
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: llmkube-controller-manager
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      egress.netpol.home.arpa/apiserver: allow
+                      egress.netpol.home.arpa/llmkube-inference: allow
+                      ingress.netpol.home.arpa/apiserver: allow
+                      ingress.netpol.home.arpa/host: allow
+                      ingress.netpol.home.arpa/observability: allow
   values:
     controllerManager:
       leaderElection:

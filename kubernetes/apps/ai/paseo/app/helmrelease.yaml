@@ -21,6 +21,11 @@ spec:
         type: deployment
         strategy: Recreate
         pod:
+          labels:
+            egress.netpol.home.arpa/apiserver: allow
+            egress.netpol.home.arpa/internet-https: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
           automountServiceAccountToken: false
           terminationGracePeriodSeconds: 3600
           securityContext:

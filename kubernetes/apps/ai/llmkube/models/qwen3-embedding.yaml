@@ -56,6 +56,11 @@ spec:
   modelCache:
     claimName: llmkube-embedding-cache
   modelRef: qwen3-embedding-0.6b
+  podLabels:
+    ingress.netpol.home.arpa/host: allow
+    ingress.netpol.home.arpa/llmkube-inference: allow
+    ingress.netpol.home.arpa/observability: allow
+    ingress.netpol.home.arpa/qwen3-embedding: allow
   priority: normal
   probeOverrides:
     liveness:

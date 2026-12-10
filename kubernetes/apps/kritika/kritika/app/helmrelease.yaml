@@ -18,6 +18,10 @@ spec:
 
     replicas: 2
 
+    podLabels:
+      # The embedding server in ai, for the similar-code index.
+      egress.netpol.home.arpa/qwen3-embedding: allow
+
     config:
       webUrl: https://${APP}.${SECRET_DOMAIN}
       reviewWorkers: 1

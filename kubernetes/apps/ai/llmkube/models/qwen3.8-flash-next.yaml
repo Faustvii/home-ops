@@ -118,6 +118,10 @@ spec:
   nodeSelector:
     kubernetes.io/hostname: talos-04
     topology.kubernetes.io/gpus: amd
+  podLabels:
+    ingress.netpol.home.arpa/host: allow
+    ingress.netpol.home.arpa/llmkube-inference: allow
+    ingress.netpol.home.arpa/observability: allow
   podSecurityContext:
     fsGroup: 102
     fsGroupChangePolicy: OnRootMismatch
