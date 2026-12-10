@@ -27,6 +27,10 @@ spec:
         labels:
           egress.netpol.home.arpa/apiserver: allow
           egress.netpol.home.arpa/internet-https: allow
+      spec:
+        containers:
+          # The AutoscalingListener CRD requires containers; an empty listener entry keeps the defaults.
+          - name: listener
     template:
       metadata:
         labels:
