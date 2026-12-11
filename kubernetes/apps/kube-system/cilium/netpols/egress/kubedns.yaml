@@ -24,3 +24,12 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+    # A late DNS answer reaches a closed socket, and the kernel replies
+    # "port unreachable" to the kube-dns service address. Cilium does not map
+    # that reply back to the CoreDNS pod.
+    - toCIDR:
+        - 10.43.0.10/32
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4
