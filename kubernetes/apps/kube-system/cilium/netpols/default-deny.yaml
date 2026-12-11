@@ -23,6 +23,7 @@ spec:
           - home
           - kguardian
           - kritika
+          - kube-system
           - leaderboard
           - leaderboard-previews
           - media
