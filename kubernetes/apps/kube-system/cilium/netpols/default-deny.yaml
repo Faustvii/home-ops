@@ -30,6 +30,7 @@ spec:
           - nextcloud
           - renovate
           - security
+          - storage
           - system-upgrade
           - unifi
           - znc
