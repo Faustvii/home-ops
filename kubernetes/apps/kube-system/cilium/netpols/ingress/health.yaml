@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: np-x-a-cilium-health
+spec:
+  # The default deny also selects the cilium-health endpoint on each node.
+  # Cilium agents probe it from the other nodes.
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      reserved:health: ""
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+  egress:
+    - toEntities:
+        - host
+        - remote-node

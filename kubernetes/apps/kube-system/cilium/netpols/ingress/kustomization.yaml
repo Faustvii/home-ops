@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./apiserver.yaml
   - ./cluster.yaml
+  - ./health.yaml
   - ./host.yaml
   - ./internet.yaml
   - ./kubedns.yaml
