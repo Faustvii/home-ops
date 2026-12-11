@@ -28,6 +28,22 @@ spec:
   image: ghcr.io/pocket-id/pocket-id:v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
   metrics:
     enabled: true
+  # A node drain stops one replica at a time.
+  podDisruptionBudget:
+    enabled: true
+  podTemplate:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          # labelSelector is not defaulted; without it the constraint matches no pods.
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/instance: pocket-id
+              app.kubernetes.io/name: pocket-id
+  # Above 1 replica the operator sets HA_ENABLED (Postgres + database file backend).
+  replicas: 2
   route:
     enabled: true
     parentRefs:
