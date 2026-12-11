@@ -24,6 +24,8 @@ spec:
           labels:
             # Creates the worker Jobs and lists their Pods.
             egress.netpol.home.arpa/apiserver: allow
+            # The advisories phase fetches cve.now over HTTPS.
+            egress.netpol.home.arpa/internet-https: allow
             ingress.netpol.home.arpa/host: allow
           enableServiceLinks: false
           nodeSelector:
