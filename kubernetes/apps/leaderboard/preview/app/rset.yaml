@@ -25,7 +25,7 @@ spec:
         spec:
           ref:
             # renovate: datasource=docker depName=ghcr.io/bjw-s-labs/helm/app-template
-            tag: 5.3.0
+            tag: 5.4.0
           url: oci://ghcr.io/bjw-s-labs/helm/app-template
       install:
         strategy:
