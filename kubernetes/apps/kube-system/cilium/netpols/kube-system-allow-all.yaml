@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-kube-system
+  namespace: kube-system
+spec:
+  # Core cluster components can reach and be reached by anything. A wrong rule
+  # here can break the whole cluster, and a compromised component in this
+  # namespace can change the policies anyway.
+  endpointSelector: {}
+  ingress:
+    - fromEntities:
+        - cluster
+        - world
+    - fromEndpoints:
+        - {}
+  egress:
+    - toEntities:
+        - cluster
+        - world
+    - toEndpoints:
+        - {}

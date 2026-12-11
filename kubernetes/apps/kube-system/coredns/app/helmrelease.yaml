@@ -23,6 +23,8 @@ spec:
     image:
       repository: mirror.gcr.io/coredns/coredns
     k8sAppLabelOverride: kube-dns
+    podDisruptionBudget:
+      minAvailable: 1
     podLabels:
       egress.netpol.home.arpa/apiserver: allow
       ingress.netpol.home.arpa/host: allow
