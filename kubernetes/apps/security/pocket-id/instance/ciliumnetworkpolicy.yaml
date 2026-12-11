@@ -1,16 +1,26 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
 # The operator manages users, groups, and clients through the Pocket ID API.
+# HA replicas reach each other on pod IPs over UDP 1414.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: np-x-a-pocket-id
 spec:
   enableDefaultDeny:
+    egress: false
     ingress: false
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: pocket-id
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: pocket-id
+      toPorts:
+        - ports:
+            - port: "1414"
+              protocol: UDP
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -19,6 +29,13 @@ spec:
         - ports:
             - port: "1411"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: pocket-id
+      toPorts:
+        - ports:
+            - port: "1414"
+              protocol: UDP
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
