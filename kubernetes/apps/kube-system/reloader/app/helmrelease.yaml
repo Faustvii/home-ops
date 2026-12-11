@@ -14,6 +14,11 @@ spec:
   values:
     fullnameOverride: reloader
     reloader:
+      deployment:
+        labels:
+          egress.netpol.home.arpa/apiserver: allow
+          ingress.netpol.home.arpa/host: allow
+          ingress.netpol.home.arpa/observability: allow
       podMonitor:
         enabled: true
         namespace: "{{ .Release.Namespace }}"

@@ -11,6 +11,24 @@ spec:
         tag: 0.8.3
       url: oci://ghcr.io/spegel-org/helm-charts/spegel
   interval: 1h
+  postRenderers:
+    # The chart has no value for pod labels only (commonLabels labels every object).
+    - kustomize:
+        patches:
+          - target:
+              kind: DaemonSet
+              name: spegel
+            patch: |-
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: spegel
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      ingress.netpol.home.arpa/host: allow
+                      ingress.netpol.home.arpa/observability: allow
   values:
     service:
       registry:

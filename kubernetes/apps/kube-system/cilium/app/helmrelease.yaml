@@ -47,8 +47,13 @@ spec:
           enabled: true
       relay:
         enabled: true
+        podLabels:
+          ingress.netpol.home.arpa/host: allow
       ui:
         enabled: true
+        podLabels:
+          egress.netpol.home.arpa/apiserver: allow
+          ingress.netpol.home.arpa/host: allow
     ipam:
       mode: kubernetes
     ipv4NativeRoutingCIDR: 10.42.0.0/16

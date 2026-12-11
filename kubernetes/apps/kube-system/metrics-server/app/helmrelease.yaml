@@ -20,5 +20,10 @@ spec:
       - --kubelet-request-timeout=2s
     metrics:
       enabled: true
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     serviceMonitor:
       enabled: true

@@ -71,6 +71,10 @@ spec:
     kind: Deployment
     leaderElection:
       enabled: true
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     service:
       enabled: true
     serviceMonitor:

@@ -12,3 +12,7 @@ spec:
         tag: 0.6.2
       url: oci://ghcr.io/ksgate/charts/ksgate
   interval: 30m
+  values:
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow

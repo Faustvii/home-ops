@@ -20,3 +20,13 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+    # Host-network pods with dnsPolicy ClusterFirstWithHostNet.
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP

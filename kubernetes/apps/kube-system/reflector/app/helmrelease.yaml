@@ -12,3 +12,7 @@ spec:
         tag: 10.0.81
       url: oci://ghcr.io/emberstack/helm-charts/reflector
   interval: 1h
+  values:
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
