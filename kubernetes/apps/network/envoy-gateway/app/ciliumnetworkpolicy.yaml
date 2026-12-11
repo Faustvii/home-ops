@@ -122,12 +122,6 @@ spec:
           matchExpressions:
             - key: k8s:io.kubernetes.pod.namespace
               operator: Exists
-    # Temporary: drop each namespace when it is isolated and its backends carry the label.
-    - toEndpoints:
-        - matchExpressions:
-            - key: k8s:io.kubernetes.pod.namespace
-              operator: In
-              values: ["observability"]
     # Port-scoped instead of the label, which would admit Envoy on every port.
     - toEndpoints:
         - matchLabels:
@@ -226,12 +220,6 @@ spec:
           matchExpressions:
             - key: k8s:io.kubernetes.pod.namespace
               operator: Exists
-    # Temporary: drop each namespace when it is isolated and its backends carry the label.
-    - toEndpoints:
-        - matchExpressions:
-            - key: k8s:io.kubernetes.pod.namespace
-              operator: In
-              values: ["observability"]
     # Port-scoped instead of the label, which would admit Envoy on every port.
     - toEndpoints:
         - matchLabels:

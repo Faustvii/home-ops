@@ -28,6 +28,7 @@ spec:
           - media-management
           - network
           - nextcloud
+          - observability
           - renovate
           - security
           - storage
