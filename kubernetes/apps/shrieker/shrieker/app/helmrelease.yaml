@@ -21,6 +21,10 @@ spec:
         strategy: Recreate
         pod:
           automountServiceAccountToken: true
+          labels:
+            # Creates the worker Jobs and lists their Pods.
+            egress.netpol.home.arpa/apiserver: allow
+            ingress.netpol.home.arpa/host: allow
           enableServiceLinks: false
           nodeSelector:
             kubernetes.io/arch: amd64
