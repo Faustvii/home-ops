@@ -25,7 +25,7 @@ spec:
     egress.netpol.home.arpa/postgres: allow
     ingress.netpol.home.arpa/envoy-external: allow
     ingress.netpol.home.arpa/host: allow
-  image: ghcr.io/pocket-id/pocket-id:v2.19.3-distroless@sha256:6a0045a89b80fa6624c091786e7be132a4dde880ca64727a6b019c056b091982
+  image: ghcr.io/pocket-id/pocket-id:v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
   metrics:
     enabled: true
   route:
@@ -33,6 +33,8 @@ spec:
     parentRefs:
       - name: envoy-external
         namespace: network
+  # v1 no longer sets UI_CONFIG_DISABLED on its own; keep the spec as the only source of settings.
+  uiConfigDisabled: true
   ui:
     appName: "FaustID"
     homePageUrl: /settings/apps

@@ -13,8 +13,6 @@ spec:
       url: oci://ghcr.io/aclerici38/charts/pocket-id-operator
   interval: 1h
   values:
-    instance:
-      enabled: false
     operator:
       labels:
         egress.netpol.home.arpa/apiserver: allow
