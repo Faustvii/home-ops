@@ -24,6 +24,7 @@ spec:
           - kguardian
           - kritika
           - leaderboard
+          - leaderboard-previews
           - media
           - media-management
           - network
