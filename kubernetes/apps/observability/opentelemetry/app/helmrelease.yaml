@@ -24,6 +24,11 @@ spec:
   interval: 1h
   values:
     manager:
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        # Admission webhooks on 9443.
+        ingress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow
       featureGatesMap:
         # Cilium ipBlock selectors don't match node identities, so the
         # operator's self-NetworkPolicy (egress to apiserver node IPs only)

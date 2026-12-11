@@ -54,6 +54,14 @@ spec:
           labels:
             # The OIDC token call to Pocket ID goes through envoy-external.
             egress.netpol.home.arpa/envoy-external: allow
+            # Plugins, grafana.com and avatars.
+            egress.netpol.home.arpa/internet-https: allow
+            egress.netpol.home.arpa/vmsingle: allow
+            egress.netpol.home.arpa/vlsingle: allow
+            egress.netpol.home.arpa/vtsingle: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
         spec:
           containers:
             - name: grafana

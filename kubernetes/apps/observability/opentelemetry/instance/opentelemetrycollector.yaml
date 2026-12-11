@@ -4,6 +4,14 @@ apiVersion: opentelemetry.io/v1beta1
 kind: OpenTelemetryCollector
 metadata:
   name: otel
+  # The operator copies these labels to the collector pods.
+  labels:
+    # k8s_attributes reads pod metadata.
+    egress.netpol.home.arpa/apiserver: allow
+    egress.netpol.home.arpa/vmsingle: allow
+    egress.netpol.home.arpa/vlsingle: allow
+    egress.netpol.home.arpa/vtsingle: allow
+    ingress.netpol.home.arpa/observability: allow
 spec:
   # contrib: the k8s distribution has no tcp_log receiver for the Talos logs
   image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.166.0

@@ -17,6 +17,11 @@ spec:
       *app :
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            egress.netpol.home.arpa/vmsingle: allow
+            ingress.netpol.home.arpa/envoy-external: allow
+            ingress.netpol.home.arpa/host: allow
         containers:
           app:
             image:

@@ -15,5 +15,11 @@ spec:
   values:
     dashboard:
       enabled: true
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      # Dashboards by grafana.com ID.
+      egress.netpol.home.arpa/internet-https: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     serviceMonitor:
       enabled: true

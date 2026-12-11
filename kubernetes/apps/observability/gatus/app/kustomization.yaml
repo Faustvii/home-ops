@@ -11,5 +11,6 @@ generatorOptions:
     kustomize.toolkit.fluxcd.io/substitute: disabled
   disableNameSuffixHash: true
 resources:
+  - ./ciliumnetworkpolicy.yaml
   - ./helmrelease.yaml
   - ./prometheusrule.yaml

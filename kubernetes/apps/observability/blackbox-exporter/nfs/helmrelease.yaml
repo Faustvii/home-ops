@@ -35,6 +35,10 @@ spec:
             preferred_ip_protocol: ip4
           timeout: 5s
     fullnameOverride: blackbox-exporter-nfs
+    pod:
+      labels:
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
     prometheusRule:
       enabled: true
       rules:

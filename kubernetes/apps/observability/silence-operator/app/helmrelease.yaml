@@ -12,6 +12,26 @@ spec:
         tag: 0.22.0
       url: oci://gsoci.azurecr.io/charts/giantswarm/silence-operator
   interval: 1h
+  postRenderers:
+    # The chart has no value for pod labels.
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: silence-operator
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: silence-operator
+              spec:
+                template:
+                  metadata:
+                    labels:
+                      egress.netpol.home.arpa/apiserver: allow
+                      egress.netpol.home.arpa/vmalertmanager: allow
+                      ingress.netpol.home.arpa/host: allow
+                      ingress.netpol.home.arpa/observability: allow
   values:
     alertmanagerAddress: http://vmalertmanager-vmks.observability.svc.cluster.local:9093
     networkPolicy:

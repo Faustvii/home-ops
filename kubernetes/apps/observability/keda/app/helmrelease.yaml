@@ -14,6 +14,24 @@ spec:
   interval: 1h
   values:
     enableServiceLinks: false
+    podLabels:
+      keda:
+        egress.netpol.home.arpa/apiserver: allow
+        # Prometheus triggers query vmsingle.
+        egress.netpol.home.arpa/vmsingle: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
+      metricsAdapter:
+        egress.netpol.home.arpa/apiserver: allow
+        # The API server calls the external metrics API on 6443.
+        ingress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
+      webhooks:
+        egress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
     prometheus:
       metricServer:
         enabled: true

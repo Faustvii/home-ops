@@ -21,6 +21,13 @@ spec:
       *app :
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            # Speedtest servers use 443 and 8080 over TCP and UDP.
+            egress.netpol.home.arpa/internet: allow
+            egress.netpol.home.arpa/postgres: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
         containers:
           app:
             image:

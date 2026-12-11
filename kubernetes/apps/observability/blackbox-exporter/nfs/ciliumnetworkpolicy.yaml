@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-blackbox-exporter-nfs
+spec:
+  enableDefaultDeny:
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: blackbox-exporter-nfs
+  egress:
+    # The NFS probe (probes.yaml). KEDA scales apps to zero when it fails.
+    - toCIDR:
+        - ${NFS_SERVER_IP}/32
+      toPorts:
+        - ports:
+            - port: "2049"
+              protocol: TCP

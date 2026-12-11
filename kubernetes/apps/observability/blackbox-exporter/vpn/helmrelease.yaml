@@ -54,6 +54,10 @@ spec:
             preferred_ip_protocol: ip4
           timeout: 5s
     fullnameOverride: blackbox-exporter-vpn
+    pod:
+      labels:
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
     podAnnotations:
       k8s.v1.cni.cncf.io/networks: |-
         [{

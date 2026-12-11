@@ -22,6 +22,12 @@ spec:
       plain: true
     operator:
       enable_converter_ownership: true
+    podLabels:
+      egress.netpol.home.arpa/apiserver: allow
+      # Conversion and validation webhooks on 9443.
+      ingress.netpol.home.arpa/apiserver: allow
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/observability: allow
     rbac:
       aggregatedClusterRoles:
         enabled: false
@@ -95,6 +101,15 @@ spec:
             namespace: network
       spec:
         disableNamespaceMatcher: true
+        podMetadata:
+          labels:
+            # The config reloader watches its Secret.
+            egress.netpol.home.arpa/apiserver: allow
+            # Discord webhooks.
+            egress.netpol.home.arpa/internet-https: allow
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
         externalURL: https://alertmanager.${SECRET_DOMAIN}
         secrets:
           - alertmanager-secret
@@ -226,9 +241,24 @@ spec:
         dnsDomain: cluster.local.
     grafana:
       enabled: false
+    internal:
+      vmauth:
+        spec:
+          podMetadata:
+            labels:
+              egress.netpol.home.arpa/apiserver: allow
+              # vmalert queries go through here to vmsingle and vlsingle.
+              egress.netpol.home.arpa/vmsingle: allow
+              egress.netpol.home.arpa/vlsingle: allow
+              ingress.netpol.home.arpa/host: allow
+              ingress.netpol.home.arpa/observability: allow
     kube-state-metrics:
       enabled: true
       fullnameOverride: kube-state-metrics
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
     kubeApiServer:
       enabled: true
       vmScrape:
@@ -298,6 +328,10 @@ spec:
       enabled: true
       name: vl
       spec:
+        podMetadata:
+          labels:
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
         retentionMaxDiskSpaceUsageBytes: 20GB
         retentionPeriod: 14d
         storage:
@@ -320,6 +354,12 @@ spec:
         podMetadata:
           labels:
             netpol.home.arpa/observability: "true"
+            # Scrapes pods in every namespace, the nodes and the API server.
+            egress.netpol.home.arpa/cluster: allow
+            egress.netpol.home.arpa/apiserver: allow
+            ingress.netpol.home.arpa/host: allow
+            # Scrapes itself.
+            ingress.netpol.home.arpa/observability: allow
         resources:
           limits:
             cpu: 1
@@ -330,6 +370,15 @@ spec:
         selectAllByDefault: true
     vmalert:
       enabled: true
+      spec:
+        podMetadata:
+          labels:
+            # The config reloader watches its Secret.
+            egress.netpol.home.arpa/apiserver: allow
+            egress.netpol.home.arpa/vmsingle: allow
+            egress.netpol.home.arpa/vmalertmanager: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
     vmsingle:
       route:
         enabled: true
@@ -346,6 +395,11 @@ spec:
           opentelemetry.usePrometheusNaming: "true"
           search.maxUniqueTimeseries: "600000"
           search.minStalenessInterval: 5m
+        podMetadata:
+          labels:
+            ingress.netpol.home.arpa/envoy-internal: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
         image:
           repository: victoriametrics/victoria-metrics
           tag: v1.158.0-enterprise
@@ -369,6 +423,10 @@ spec:
       enabled: true
       name: vt
       spec:
+        podMetadata:
+          labels:
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
         extraArgs:
           otlpGRPC.tls: "false"
           otlpGRPCListenAddr: ":4317"

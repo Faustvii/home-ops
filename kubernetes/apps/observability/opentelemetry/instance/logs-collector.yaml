@@ -4,6 +4,13 @@ apiVersion: opentelemetry.io/v1beta1
 kind: OpenTelemetryCollector
 metadata:
   name: otel-logs
+  # The operator copies these labels to the collector pods.
+  labels:
+    # k8s_attributes reads pod metadata.
+    egress.netpol.home.arpa/apiserver: allow
+    egress.netpol.home.arpa/vlsingle: allow
+    ingress.netpol.home.arpa/host: allow
+    ingress.netpol.home.arpa/observability: allow
 spec:
   mode: daemonset
   serviceAccount: otel-k8s-attributes

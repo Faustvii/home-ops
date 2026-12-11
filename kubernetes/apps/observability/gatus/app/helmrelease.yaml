@@ -38,6 +38,13 @@ spec:
             # Endpoint checks go through both gateways.
             egress.netpol.home.arpa/envoy-external: allow
             egress.netpol.home.arpa/envoy-internal: allow
+            # The sidecar watches HTTPRoutes and Services.
+            egress.netpol.home.arpa/apiserver: allow
+            # External checks resolve to Cloudflare.
+            egress.netpol.home.arpa/internet-https: allow
+            ingress.netpol.home.arpa/envoy-external: allow
+            ingress.netpol.home.arpa/host: allow
+            ingress.netpol.home.arpa/observability: allow
         initContainers:
           gatus-sidecar:
             image:

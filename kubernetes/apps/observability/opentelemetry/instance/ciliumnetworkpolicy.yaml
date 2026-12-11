@@ -21,3 +21,38 @@ spec:
               protocol: TCP
             - port: "4318"
               protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-otel-collector
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: otel-collector
+  ingress:
+    # OTLP from labeled apps.
+    - fromEndpoints:
+        - matchLabels:
+            egress.netpol.home.arpa/otlp: allow
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP
+            - port: "4318"
+              protocol: TCP
+    # Talos logs from every node (service-talos.yaml).
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6050"
+              endPort: 6054
+              protocol: TCP
