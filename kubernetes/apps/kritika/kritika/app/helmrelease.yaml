@@ -13,6 +13,11 @@ spec:
       url: oci://ghcr.io/home-operations/charts/kritika
   interval: 1h
   values:
+    # The final dot makes the gateway address a complete DNS name, so runner
+    # resolvers do not add the search domain. The runner DNS rule refuses those
+    # longer names.
+    clusterDomain: cluster.local.
+
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
 
