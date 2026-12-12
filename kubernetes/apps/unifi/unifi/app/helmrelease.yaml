@@ -54,16 +54,17 @@ spec:
           app:
             image:
               repository: ghcr.io/lemker/unifi-os-server
-              tag: v1.8.0@sha256:c0136d42d238b9574d93676aada3f61971ffb6bcbe2a3050627a9fa7ced7c878
+              tag: v2.0.0@sha256:1c0c348bc71238a338c19c096723fdf8f1368fa28eb4aebadca6077551ff229d
             env:
               # The address devices use for set-inform (the LoadBalancer IP)
               UOS_SYSTEM_IP: 192.168.10.62
             lifecycle:
               # unifi-core calls host.docker.internal:11002 (uos-discovery-client),
-              # which listens on 127.0.0.1 inside the pod.
+              # which listens on 127.0.0.1 inside the pod. v2 also resolves
+              # host.containers.internal, the Podman name for the same alias.
               postStart:
                 exec:
-                  command: ["/bin/bash", "-c", "echo 127.0.0.1 host.docker.internal >> /etc/hosts"]
+                  command: ["/bin/bash", "-c", "echo 127.0.0.1 host.docker.internal host.containers.internal >> /etc/hosts"]
             probes:
               liveness:
                 enabled: true
@@ -155,6 +156,9 @@ spec:
                 subPath: unifi
               - path: /var/lib/mongodb
                 subPath: mongodb
+                # v2 migrates /var/lib/unifi into /data/unifi/data on first
+                # start and empties both; these two mounts can be dropped
+                # once that migration has run.
               - path: /etc/rabbitmq/ssl
                 subPath: rabbitmq
       run:
@@ -212,10 +216,11 @@ spec:
             port: 3478
             protocol: UDP
           discovery:
-            port: 10003
+            # v2 listens on 10002/udp behind host port 10001, matching
+            # upstream's compose and k8s manifests.
+            port: 10001
+            targetPort: 10002
             protocol: UDP
-          rtp:
-            port: 5005
           id-hub:
             port: 9543
           speedtest:
