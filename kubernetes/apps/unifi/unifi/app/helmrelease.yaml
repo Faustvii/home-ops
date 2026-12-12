@@ -152,13 +152,6 @@ spec:
                 subPath: data
               - path: /srv
                 subPath: srv
-              - path: /var/lib/unifi
-                subPath: unifi
-              - path: /var/lib/mongodb
-                subPath: mongodb
-                # v2 migrates /var/lib/unifi into /data/unifi/data on first
-                # start and empties both; these two mounts can be dropped
-                # once that migration has run.
               - path: /etc/rabbitmq/ssl
                 subPath: rabbitmq
       run:
