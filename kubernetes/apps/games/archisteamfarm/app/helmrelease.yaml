@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/justarchinet/archisteamfarm
-              tag: 7.0.0.11@sha256:8488d47359ff76cfc1b4b4d748538df3e5a0f8b49619573a82bd0e837e756f3e
+              tag: 7.0.0.12@8591054ad16ce2c492321158a9e756c3773a37c7
             env:
               TZ: UTC
             probes:
