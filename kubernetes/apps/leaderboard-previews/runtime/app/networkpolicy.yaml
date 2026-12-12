@@ -5,7 +5,7 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: leaderboard-previews
+  name: np-x-a-leaderboard-previews
 spec:
   endpointSelector: {}
   ingress:

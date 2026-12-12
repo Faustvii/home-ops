@@ -3,7 +3,7 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: modelrouter
+  name: np-i-a-modelrouter
 spec:
   # Selects the managed router-proxy pods. Once this policy exists these
   # pods are default-deny for ingress except the sources listed below.
