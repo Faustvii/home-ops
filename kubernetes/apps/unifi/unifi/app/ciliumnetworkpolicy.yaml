@@ -27,8 +27,8 @@ spec:
             # Remote syslog.
             - port: "5514"
               protocol: UDP
-            # L3 discovery.
-            - port: "10003"
+            # L3 discovery. v2 listens on 10002/udp (host side 10001).
+            - port: "10002"
               protocol: UDP
   egress:
     # SSH to the devices for adoption.
