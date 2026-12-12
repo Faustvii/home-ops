@@ -45,7 +45,7 @@
       versioning: "docker",
       postUpgradeTasks: {
         commands: ["bash .renovate/scripts/asf-digest.sh {{{packageFile}}} {{{newValue}}}"],
-        fileFilters: ["{{{packageFile}}}"],
+        fileFilters: ["kubernetes/apps/games/archisteamfarm/app/helmrelease.yaml"],
         executionMode: "update",
       },
     },
