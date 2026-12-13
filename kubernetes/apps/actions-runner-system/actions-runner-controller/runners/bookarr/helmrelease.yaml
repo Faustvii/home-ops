@@ -20,8 +20,8 @@ spec:
       namespace: actions-runner-system
     githubConfigSecret: bookarr-runner-secret
     githubConfigUrl: https://github.com/Faustvii/bookarr
-    maxRunners: 3
-    minRunners: 0
+    maxRunners: 5
+    minRunners: 1
     listenerTemplate:
       metadata:
         labels:
