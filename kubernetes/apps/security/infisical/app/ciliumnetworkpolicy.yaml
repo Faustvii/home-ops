@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-e-a-to-infisical-license
+spec:
+  # The license server of a regular (non-offline) Infisical license, from the
+  # Infisical docs. Staged: it adds the permission and blocks nothing. The
+  # baseline isolates the pods. The policy selects the pods by their chart
+  # labels, because the chart has no value for pod labels.
+  enableDefaultDeny:
+    egress: false
+  endpointSelector:
+    matchLabels:
+      component: infisical
+  egress:
+    - toCIDRSet:
+        - cidr: 13.248.249.247/32
+        - cidr: 35.71.190.59/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
