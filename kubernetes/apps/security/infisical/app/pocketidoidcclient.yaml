@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/main/dist/schemas/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: infisical
+spec:
+  allowedUserGroups:
+    - name: infisical-users
+  callbackUrls:
+    - https://infisical.${SECRET_DOMAIN}/api/v1/sso/oidc/callback
+  launchUrl: https://infisical.${SECRET_DOMAIN}
+  name: Infisical
+  pkceEnabled: false
+  secret:
+    keys:
+      clientID: client-id
+      clientSecret: client-secret
+    name: infisical-oidc-credentials

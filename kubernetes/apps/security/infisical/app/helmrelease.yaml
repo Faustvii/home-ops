@@ -36,6 +36,7 @@ spec:
                   metadata:
                     labels:
                       egress.netpol.home.arpa/dragonfly: allow
+                      egress.netpol.home.arpa/envoy-external: allow
                       egress.netpol.home.arpa/mailpit: allow
                       egress.netpol.home.arpa/postgres: allow
                       ingress.netpol.home.arpa/envoy-internal: allow

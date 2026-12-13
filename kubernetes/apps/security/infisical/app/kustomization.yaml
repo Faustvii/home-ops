@@ -5,5 +5,7 @@ resources:
   - ciliumnetworkpolicy.yaml
   - dnsendpoint.yaml
   - helmrelease.yaml
+  - pocketidoidcclient.yaml
+  - pocketidusergroup.yaml
   - secret.sops.yaml
   - httproute.yaml
