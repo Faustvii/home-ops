@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/externaldns.k8s.io/dnsendpoint_v1alpha1.json
+# Temporary: k8s-gateway is authoritative for the cluster's DNS zone and
+# only knows Service/HTTPRoute names, so Infisical's email-domain
+# verification TXT never resolved for its pod. This DNSEndpoint answers
+# that one record locally until verification succeeds; the public copy
+# stays in Cloudflare. Remove after verifying.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: infisical-email-domain-verification
+spec:
+  endpoints:
+    - dnsName: "_infisical-verification.${SECRET_DOMAIN}"
+      recordType: TXT
+      targets: ["infisical-domain-verification=99b4589abf997a29e2170a016ccc4eec067872f00153e6ba39172fd60bd32431"]
