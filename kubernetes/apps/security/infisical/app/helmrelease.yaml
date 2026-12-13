@@ -56,6 +56,10 @@ spec:
       extraEnv:
         - name: TELEMETRY_ENABLED
           value: "false"
+        # pocket-id resolves to a private IP in-cluster; without this,
+        # Infisical's SSRF guard rejects the PocketID issuer URL.
+        - name: ALLOW_INTERNAL_IP_CONNECTIONS
+          value: "true"
       image:
         pullPolicy: IfNotPresent
         repository: infisical/infisical
