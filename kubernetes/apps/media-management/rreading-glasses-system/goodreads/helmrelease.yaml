@@ -24,6 +24,7 @@ spec:
       rreading-glasses-gr:
         pod:
           labels:
+            egress.netpol.home.arpa/byparr: allow
             egress.netpol.home.arpa/internet-https: allow
             egress.netpol.home.arpa/postgres: allow
             ingress.netpol.home.arpa/envoy-internal: allow
@@ -39,6 +40,8 @@ spec:
               - --verbose
             command: ["/main", "serve"]
             env:
+              # Solves the AWS WAF challenge on the legacy Goodreads REST API.
+              BYPARR_URL: http://byparr.media-management.svc.cluster.local:8191
               POSTGRES_DATABASE:
                 valueFrom:
                   secretKeyRef:

@@ -20,7 +20,7 @@ Examples of valid labels:
 
 When you create a new label, add it to the table that follows.
 
-A service can have a pair of labels: `egress.netpol.home.arpa/<service>` on its clients and `ingress.netpol.home.arpa/<service>` on its pods. The policies are beside the manifests of the service. These services have labels: `autobrr`, `bookarr`, `calibre`, `calibre-web`, `envoy-external`, `envoy-internal`, `flaresolverr`, `freshrss`, `llmkube-inference`, `mailpit`, `modelrouter`, `otlp`, `plex`, `plexanilistsync`, `prowlarr`, `qbittorrent`, `qbooks`, `qwen3-embedding`, `radarr`, `readarr`, `rreading-glasses`, `sonarr`, `sonarr-anime`, `speedtest-tracker`, `vlsingle`, `vmalertmanager`, `vmsingle`, `vpn-proxy`, `vtsingle`, `wyoming-piper`, `wyoming-whisper` and `znc`.
+A service can have a pair of labels: `egress.netpol.home.arpa/<service>` on its clients and `ingress.netpol.home.arpa/<service>` on its pods. The policies are beside the manifests of the service. These services have labels: `autobrr`, `bookarr`, `byparr`, `calibre`, `calibre-web`, `envoy-external`, `envoy-internal`, `flaresolverr`, `freshrss`, `llmkube-inference`, `mailpit`, `modelrouter`, `otlp`, `plex`, `plexanilistsync`, `prowlarr`, `qbittorrent`, `qbooks`, `qwen3-embedding`, `radarr`, `readarr`, `rreading-glasses`, `sonarr`, `sonarr-anime`, `speedtest-tracker`, `vlsingle`, `vmalertmanager`, `vmsingle`, `vpn-proxy`, `vtsingle`, `wyoming-piper`, `wyoming-whisper` and `znc`.
 
 Some services have only one label of the pair:
 

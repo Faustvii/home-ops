@@ -26,6 +26,7 @@ spec:
           reloader.stakater.com/auto: "true"
         pod:
           labels:
+            egress.netpol.home.arpa/byparr: allow
             egress.netpol.home.arpa/flaresolverr: allow
             egress.netpol.home.arpa/internet-https: allow
             egress.netpol.home.arpa/radarr: allow
