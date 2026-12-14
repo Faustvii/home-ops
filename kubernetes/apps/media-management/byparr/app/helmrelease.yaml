@@ -1,0 +1,92 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app byparr
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+  interval: 1h
+  values:
+    defaultPodOptions:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+    controllers:
+      *app :
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            egress.netpol.home.arpa/internet: allow
+            ingress.netpol.home.arpa/byparr: allow
+            ingress.netpol.home.arpa/host: allow
+        containers:
+          app:
+            image:
+              repository: ghcr.io/thephaseless/byparr
+              tag: 3.1.1@sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b
+            env:
+              PORT: &port 8191
+              TZ: ${TZ}
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  # Byparr downloads its GeoIP database before opening the
+                  # port; a stalled download can take a few minutes.
+                  failureThreshold: 60
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                # Headless browser plus the 1Gi /tmp and /dev/shm tmpfs
+                # count against the cgroup limit
+                memory: 2Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+    persistence:
+      # Upstream recommends keeping temp storage in RAM to reduce disk wear.
+      # Do not mount anything over /cache: it holds the baked-in browser.
+      shm:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Gi
+        globalMounts:
+          - path: /dev/shm
+      tmp:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Gi
+        globalMounts:
+          - path: /tmp
+    service:
+      app:
+        ports:
+          http:
+            port: *port
