@@ -42,8 +42,7 @@ spec:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
-                    path: /health
+                  tcpSocket:
                     port: *port
                   periodSeconds: 30
                   timeoutSeconds: 5
@@ -52,11 +51,9 @@ spec:
                 enabled: true
                 custom: true
                 spec:
-                  # Byparr downloads its GeoIP database before opening the
-                  # port; a stalled download can take a few minutes.
+                  # A stalled GeoIP download can take a few minutes.
                   failureThreshold: 60
-                  httpGet:
-                    path: /health
+                  tcpSocket:
                     port: *port
                   periodSeconds: 10
             resources:
