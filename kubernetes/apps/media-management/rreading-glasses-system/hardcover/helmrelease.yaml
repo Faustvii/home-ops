@@ -67,7 +67,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: ghcr.io/faustvii/rreading-glasses
-              tag: hardcover-1.4.0@sha256:d0a393f0cc5351dcf3dfc0c53c224e59b789af49e096d086abf8b6b7422c3fbc
+              tag: hardcover-1.5.0@sha256:eb9106cb9ee159dd0a78144eff8a38189661cb7b684beb29f9818d59c2c945f1
             probes:
               liveness: &probes
                 enabled: true
