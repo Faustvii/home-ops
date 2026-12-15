@@ -59,11 +59,12 @@ spec:
             resources:
               requests:
                 cpu: 10m
-                memory: 512Mi
+                memory: 1Gi
               limits:
-                # Headless browser plus the 1Gi /tmp and /dev/shm tmpfs
-                # count against the cgroup limit
-                memory: 2Gi
+                # Headless browser plus the 1Gi /tmp and 1Gi /dev/shm tmpfs,
+                # which count against the cgroup limit; 2Gi was OOM killing
+                # the browser after ~12h of serving
+                memory: 4Gi
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
