@@ -49,7 +49,7 @@ spec:
           app:
             image:
               repository: ghcr.io/faustvii/bookarr
-              tag: 1.8.1@sha256:278b3d917922bbf6770b3566b219b14a6272e79372c1b8cd1002f473dee2d9f1
+              tag: 1.9.0@sha256:716b4659ec4aec15ece32df21d5c20400affdfa0ae4b20524ae1520dd3df0dbe
             env:
               Auth__LocalAuthEnabled: "false" # /login/local for breakglass
               Auth__Oidc__Enabled: "true"
