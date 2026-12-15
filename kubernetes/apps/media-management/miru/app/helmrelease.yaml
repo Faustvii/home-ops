@@ -50,6 +50,8 @@ spec:
         memory: 512Mi
     server:
       trustProxyHeaders: true
+    telemetry:
+      enabled: false
     workload:
       annotations:
         reloader.stakater.com/auto: "true"
