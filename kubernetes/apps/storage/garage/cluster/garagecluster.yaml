@@ -42,7 +42,7 @@ spec:
       zone: eu-west-2
 
   replication:
-    consistencyMode: degraded
+    consistencyMode: consistent
     factor: 2
     zoneRedundancyMode: "Maximum"
 
