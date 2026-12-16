@@ -61,6 +61,16 @@ spec:
       size: 10Gi
       storageClassName: miroir-local
     replicas: 2
+    # talos-03 is a VM on the TrueNAS host that also runs the eu-west-2 node,
+    # so a storage node there would put both copies on one machine.
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: NotIn
+                  values: ["talos-03", "talos-04"]
     topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
