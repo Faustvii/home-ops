@@ -14,20 +14,7 @@ spec:
       app.kubernetes.io/name: garage
       garage.rajsingh.info/cluster: garage
   ingress:
-    # S3 API: labeled clients and the CNPG backups.
-    - fromEndpoints:
-        - matchLabels:
-            egress.netpol.home.arpa/garage: allow
-          matchExpressions: &anyns
-            - key: k8s:io.kubernetes.pod.namespace
-              operator: Exists
-        - matchLabels:
-            cnpg.io/podRole: instance
-          matchExpressions: *anyns
-      toPorts:
-        - ports:
-            - port: "3900"
-              protocol: TCP
+    # S3 API rule removed for a short time: the garage-storage-1 drain needs an empty resync queue.
     # RPC between the Garage nodes.
     - fromEndpoints:
         - matchLabels:
@@ -58,7 +45,9 @@ spec:
             gateway.envoyproxy.io/owning-gateway-name: envoy-internal
         - matchLabels:
             netpol.home.arpa/observability: "true"
-          matchExpressions: *anyns
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
       toPorts:
         - ports:
             - port: "3903"
