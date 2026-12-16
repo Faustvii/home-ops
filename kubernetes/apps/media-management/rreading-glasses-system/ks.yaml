@@ -32,9 +32,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
       DATABASE_BUCKET_SIZE: 250Gi
-      DATABASE_RETENTION: 7d
+      DATABASE_RETENTION: 2d
       DATABASE_STORAGE: 100Gi
   # A removed manifest stays on the cluster; delete database objects by hand.
   prune: false
@@ -78,9 +77,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      DATABASE_BACKUP_SCHEDULE: 0 15 3 * * 0 # weekly, Sunday 03:15
       DATABASE_BUCKET_SIZE: 150Gi
-      DATABASE_RETENTION: 7d
+      DATABASE_RETENTION: 2d
       DATABASE_STORAGE: 100Gi
   # A removed manifest stays on the cluster; delete database objects by hand.
   prune: false
