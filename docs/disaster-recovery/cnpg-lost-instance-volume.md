@@ -80,6 +80,32 @@ Do not delete the PVC or the pod of a primary.
 
 A large volume takes longer to copy. During the copy, the new pod is in `Init` with the `join` init container running.
 
+## Before a planned node rebuild
+
+If you plan to wipe the volumes of a node, move every primary off that node first. The standbys on that node are then the only instances that lose their volume, and you rebuild them with the procedure above.
+
+1. Make sure that S3 traffic to Garage works. Do not switch over a primary while S3 is stopped. A switchover needs the old primary to archive its last WAL file.
+2. List the primaries on the node:
+
+   ```sh
+   kubectl get cluster.postgresql.cnpg.io -A -o json \
+     | jq -r '.items[] | "\(.metadata.namespace) \(.metadata.name) \(.status.currentPrimary)"' \
+     | while read ns c p; do echo "$ns/$c $p $(kubectl -n $ns get pod $p -o jsonpath='{.spec.nodeName}')"; done
+   ```
+
+3. Switch over one cluster at a time. The `kubectl cnpg promote` plugin is not installed here. The plugin only sets the target primary on the Cluster status, so set it with a status patch:
+
+   ```sh
+   kubectl -n <namespace> patch cluster.postgresql.cnpg.io <cluster> --subresource=status --type=merge \
+     -p '{"status":{"targetPrimary":"<standby>","phase":"Switchover in progress","phaseReason":"Switching over to <standby>"}}'
+   ```
+
+4. Wait until the cluster shows `Cluster in healthy state` with the new primary, and the old primary streams as a standby. Then do the next cluster. On 2026-12-17 each switchover took about 10 seconds.
+
+Do not cordon the node to move the primaries. A cordon also makes the descheduler evict other pods, for example the Garage pod. The graceful Talos reset cordons and drains the node itself, and that is safe after the primaries are gone.
+
+After the rebuild, each standby took 15 seconds to 2 minutes, including the two 100Gi rreading-glasses volumes.
+
 ## If both instances are lost
 
 If the dead disk held both instances of a cluster, no copy is left in Kubernetes. When the cnpg component creates a cluster, the cluster restores from its backup in Garage (`kubernetes/components/cnpg`). Delete the Cluster object and its PVCs. Flux then creates the cluster again, and it restores from the last base backup and the archived WAL. Data written after the last archived WAL file is lost.
