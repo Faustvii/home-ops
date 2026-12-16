@@ -1,4 +1,14 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/v1.13.0/pkg/machinery/config/schemas/config.schema.json
+# Cap EPHEMERAL on the system disk so ~1TB can be reclaimed for miroir-local.
+# xfs cannot shrink in place, so the partition is wiped and reprovisioned when
+# this is applied (talosctl reset --system-labels-to-wipe EPHEMERAL --reboot).
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  maxSize: 512GB
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/v1.13.0/pkg/machinery/config/schemas/config.schema.json
 apiVersion: v1alpha1
 kind: RawVolumeConfig
 name: miroir
@@ -12,6 +22,8 @@ apiVersion: v1alpha1
 kind: RawVolumeConfig
 name: miroir-local
 provisioning:
+  # Was the Kingston (50026B7383F0C77C), which died 2026-12-16; carved out of
+  # the system disk instead, after capping EPHEMERAL at 512GB above.
   diskSelector:
-    match: disk.serial == "50026B7383F0C77C"
-  minSize: 512GB
+    match: disk.serial == "S436NA0NA14981"
+  minSize: 1TB
