@@ -12,6 +12,18 @@ apiVersion: v1alpha1
 kind: RawVolumeConfig
 name: miroir-local
 provisioning:
+  # Was the Crucial P310 (253051A10277), a consumer disk; carved out of the
+  # system disk instead, after capping EPHEMERAL at 512GB below.
   diskSelector:
-    match: disk.serial == "253051A10277"
-  minSize: 512GB
+    match: disk.serial == "S436NA0NA18451"
+  minSize: 1TB
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/v1.13.0/pkg/machinery/config/schemas/config.schema.json
+# Cap EPHEMERAL on the system disk so ~1TB can be reclaimed for miroir-local.
+# xfs cannot shrink in place, so the partition is wiped and reprovisioned when
+# this is applied (talosctl reset --system-labels-to-wipe EPHEMERAL --reboot).
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  maxSize: 512GB
