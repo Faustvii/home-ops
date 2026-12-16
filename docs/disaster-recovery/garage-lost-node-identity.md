@@ -181,3 +181,52 @@ Remove `drain.unverifiedPeersPolicy: AssumeConsistent` from `garagecluster.yaml`
 Garage moves data to the new node after the layout change. The resync queues on the storage nodes are high for some time and then go down. You do not have to do anything for this.
 
 The new node can appear at its pod IP in `garage status` for some time. This does not affect the recovery.
+
+## Move a healthy storage node to another Kubernetes node
+
+Use this procedure to move a storage node that still has its identity, for example off talos-03. talos-03 is a VM on the TrueNAS host, and the federated node also runs on that host. A storage node on talos-03 puts both copies of its partitions on one machine.
+
+The `garage.rajsingh.info/cycle` annotation does not work on this cluster. The webhook refuses it because of `publicEndpoint.loadBalancer.perNode`. The procedure below was used on 2026-12-16.
+
+### Rules
+
+- Do not cordon a node. The descheduler (`RemovePodsViolatingNodeTaints`) then evicts the Garage pod, and the drain proof starts again. CNPG also switches over every primary on a cordoned node. If S3 is stopped at that time, the old primaries cannot archive their last WAL file, and the databases stay down until S3 traffic starts again.
+- Do not change the GarageCluster spec during a drain. The webhook refuses every spec change while `status.storageDrain` exists, and Flux then fails the whole `garage-cluster` Kustomization. This also blocks a network policy change in the same Kustomization.
+- A deleted GarageNode comes back at once. The operator keeps the slots `garage-storage-0` to `garage-storage-<replicas-1>`. A few seconds after the delete, it creates the slot again, and the new node gets a layout role. The scheduler chooses the Kubernetes node for it.
+
+### Procedure
+
+1. Set `drain.unverifiedPeersPolicy: AssumeConsistent`, as in step 3 of the procedure above. Commit and push.
+2. Set the drain annotation on the GarageNode. Do not set `acknowledge-lost-source`.
+
+   ```sh
+   kubectl -n storage annotate garagenode <slot> garage.rajsingh.info/drain=true
+   ```
+
+3. To make the copy faster, change the resync settings on the node that you drain. Run this on a healthy peer:
+
+   ```sh
+   kubectl -n storage exec garage-storage-1-0 -c garage -- /garage worker set -a resync-worker-count 4
+   kubectl -n storage exec <slot>-0 -c garage -- /garage worker set resync-tranquility 1
+   ```
+
+   `garage status` on a peer shows only the nodes in the layout. To see the queue of the drained node, run `garage stats` in its own pod.
+
+4. When the repair scans are done and the operator waits through the delayed-resync interval, stop S3 traffic, as in step 6 above. If you stop S3 at this time, the queue is empty when the wait ends.
+5. Wait for `DrainPrepared=True` with reason `PreparedForDeletion`.
+6. If the target Kubernetes node is not certain, add a `PreferNoSchedule` taint to the node that you do not want. The descheduler and CNPG ignore this taint. The taint is a preference only.
+
+   ```sh
+   kubectl taint node talos-03 garage-move=true:PreferNoSchedule
+   ```
+
+7. Delete the GarageNode and its two retained PVCs while S3 is still stopped. If you keep the PVCs, the operator gives them to the new slot, and their volumes keep the new pod on the old Kubernetes node.
+
+   ```sh
+   kubectl -n storage delete garagenode <slot> --wait=false
+   kubectl -n storage delete pvc data-<slot>-0 metadata-<slot>-0 --wait=false
+   ```
+
+8. Make sure that the new pod and its PVCs are on the correct Kubernetes node. If the new pod is on the wrong node, start S3 traffic again and do this procedure again for the new node. The new node is empty, so its drain is short.
+9. Remove the taint, then start S3 traffic again, as in step 9 above.
+10. When no drain is active, add a node affinity rule in `spec.storage.affinity` to keep storage nodes off talos-03 and talos-04. Remove `AssumeConsistent`. Set the resync settings back to their earlier values.
