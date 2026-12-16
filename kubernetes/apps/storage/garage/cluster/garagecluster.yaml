@@ -53,7 +53,7 @@ spec:
 
   storage:
     data:
-      size: 300Gi
+      size: 512Gi
       storageClassName: miroir-local
     metadata:
       size: 10Gi
