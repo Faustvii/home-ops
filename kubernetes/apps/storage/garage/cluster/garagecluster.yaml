@@ -14,8 +14,6 @@ spec:
   layoutManagement:
     autoApply: true
     minNodesHealthy: 2 # Wait for 2/2 nodes before applying layout
-    drain:
-      unverifiedPeersPolicy: AssumeConsistent
 
   monitoring:
     enabled: true
