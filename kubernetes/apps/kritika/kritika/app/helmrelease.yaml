@@ -72,6 +72,14 @@ spec:
           pricing:
             self-qwen3.8-flash-next:
               { input: 0.15, output: 0.47, cacheRead: 0.016, cacheWrite: 0.2 }
+        # OpenCode console inference API: OpenAI-compatible chat
+        # completions. Only chat-completions models are usable there (no
+        # claude/gpt/gemini), and the type sends the x-opencode-session
+        # header the gateway routes and caches by.
+        opencode:
+          type: opencode
+          baseUrl: https://opencode.ai/inference/openai/v1
+          apiKey: { env: OPENCODE_API_KEY }
         embed:
           type: openai
           baseUrl: http://qwen3-embedding.ai.svc.cluster.local:8080/v1
@@ -88,7 +96,9 @@ spec:
         # home-ops (YAML) 28% of random pairs pass 0.5, 3% pass 0.7;
         similarFloor: 0.7
       review:
-        model: modelrouter/self-qwen3.8-flash-next
+        # Free OpenCode model first; the local Qwen is the fallback.
+        model: opencode/deepseek-v4.1-flash-free
+        fallback: modelrouter/self-qwen3.8-flash-next
         approve: true
         # low matched medium on every important finding in 300 eval runs,
         # with fewer steps and failed calls.
@@ -98,7 +108,7 @@ spec:
           # Keep Renovate on local Qwen, including user-authored bot branches.
           - name: human
             model: plan/~sol-latest
-            fallback: modelrouter/self-qwen3.8-flash-next
+            fallback: opencode/deepseek-v4.1-flash-free
             effort: medium
             when:
               - name: human-pr
