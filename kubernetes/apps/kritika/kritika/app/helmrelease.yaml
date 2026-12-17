@@ -38,7 +38,7 @@ spec:
 
     config:
       webUrl: https://${APP}.${SECRET_DOMAIN}
-      reviewWorkers: 1
+      reviewWorkers: 3
       comments:
         dashboard: false
       auth:
