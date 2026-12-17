@@ -175,6 +175,11 @@ spec:
     alpnProtocols:
       - h2
       - http/1.1
+    ecdhCurves:
+      - X25519MLKEM768
+      - X25519
+      - P-256
+      - P-384
     minVersion: "1.2"
 ---
 apiVersion: gateway.networking.k8s.io/v1
