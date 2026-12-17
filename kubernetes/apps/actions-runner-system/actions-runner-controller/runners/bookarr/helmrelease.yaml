@@ -44,7 +44,7 @@ spec:
             # staying Pending when the untolerated talos-04 leaves only three slots.
             preferredDuringSchedulingIgnoredDuringExecution:
               - weight: 100
-                preference:
+                podAffinityTerm:
                   labelSelector:
                     matchLabels:
                       runner: *name
