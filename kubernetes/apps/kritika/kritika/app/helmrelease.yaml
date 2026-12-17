@@ -104,16 +104,17 @@ spec:
         # low matched medium on every important finding in 300 eval runs,
         # with fewer steps and failed calls.
         effort: low
-        agents:
-          # No categories: replace the default pass for human PRs.
-          # Keep Renovate on local Qwen, including user-authored bot branches.
-          - name: human
-            model: plan/~sol-latest
-            fallback: opencode/deepseek-v4.1-flash
-            effort: medium
-            when:
-              - name: human-pr
-                expr: '!pr.bot && !pr.headRef.startsWith("renovate/")'
+        # Disabled: sol paused; human PRs fall through to the default model.
+        # agents:
+        #   # No categories: replace the default pass for human PRs.
+        #   # Keep Renovate on local Qwen, including user-authored bot branches.
+        #   - name: human
+        #     model: plan/~sol-latest
+        #     fallback: opencode/deepseek-v4.1-flash
+        #     effort: medium
+        #     when:
+        #       - name: human-pr
+        #         expr: '!pr.bot && !pr.headRef.startsWith("renovate/")'
       # confidence:
       #   model: plan/~sol-latest
       #   fallback: modelrouter/self-qwen3.8-flash-next
