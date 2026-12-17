@@ -22,7 +22,7 @@ review:
   agents:
     - name: sol
       model: plan/~sol-latest
-      fallback: opencode/deepseek-v4.1-flash-free
+      fallback: opencode/deepseek-v4.1-flash
       effort: medium
       when:
         - name: sol-label

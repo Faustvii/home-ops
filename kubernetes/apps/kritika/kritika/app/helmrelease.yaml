@@ -72,14 +72,15 @@ spec:
           pricing:
             self-qwen3.8-flash-next:
               { input: 0.15, output: 0.47, cacheRead: 0.016, cacheWrite: 0.2 }
-        # OpenCode console inference API: OpenAI-compatible chat
-        # completions. Only chat-completions models are usable there (no
-        # claude/gpt/gemini), and the type sends the x-opencode-session
-        # header the gateway routes and caches by.
+        # OpenCode Go gateway (the type's default baseUrl). Free models
+        # refuse API keys (FreeUsageLimitError), so this needs Go.
         opencode:
           type: opencode
-          baseUrl: https://opencode.ai/inference/openai/v1
           apiKey: { env: OPENCODE_API_KEY }
+          # Base rates from /zen/go/v1/models. The gateway doubles them on
+          # weekdays 01:00-04:00 and 06:00-10:00 UTC.
+          pricing:
+            deepseek-v4.1-flash: { input: 0.15, output: 0.6, cacheRead: 0.003 }
         embed:
           type: openai
           baseUrl: http://qwen3-embedding.ai.svc.cluster.local:8080/v1
@@ -96,8 +97,8 @@ spec:
         # home-ops (YAML) 28% of random pairs pass 0.5, 3% pass 0.7;
         similarFloor: 0.7
       review:
-        # Free OpenCode model first; the local Qwen is the fallback.
-        model: opencode/deepseek-v4.1-flash-free
+        # OpenCode Go model first; the local Qwen is the fallback.
+        model: opencode/deepseek-v4.1-flash
         fallback: modelrouter/self-qwen3.8-flash-next
         approve: true
         # low matched medium on every important finding in 300 eval runs,
@@ -108,7 +109,7 @@ spec:
           # Keep Renovate on local Qwen, including user-authored bot branches.
           - name: human
             model: plan/~sol-latest
-            fallback: opencode/deepseek-v4.1-flash-free
+            fallback: opencode/deepseek-v4.1-flash
             effort: medium
             when:
               - name: human-pr
