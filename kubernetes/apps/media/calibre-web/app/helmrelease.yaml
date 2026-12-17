@@ -34,7 +34,7 @@ spec:
           configure-trusted-proxies:
             image: &image
               repository: oci.trueforge.org/containerforge/calibre-web
-              tag: 0.6.27@sha256:f5adb86d0d8d10b54ed2ca57b5f91a463362122cca9d6f4e0fe75324dc39f399
+              tag: 0.6.28@sha256:490f03a197e939874d0ab35617d926284215ff866de556e5083117ab6b1387c6
             args:
               - |
                 import os
