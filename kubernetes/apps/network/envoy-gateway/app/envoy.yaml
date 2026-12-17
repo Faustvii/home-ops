@@ -35,6 +35,13 @@ spec:
         replicas: 2
       envoyService:
         externalTrafficPolicy: Cluster
+        # Keep each client on one Envoy pod. TrueNAS binds download tokens to the
+        # source address, and each Envoy pod reaches it from a different node IP.
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              sessionAffinity: ClientIP
     type: Kubernetes
   shutdown:
     drainTimeout: 180s
