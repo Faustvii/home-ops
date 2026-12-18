@@ -62,7 +62,7 @@ spec:
       registry: mirror.gcr.io
       repository: library/nextcloud
       flavor: fpm-alpine
-      tag: 35.0.4-fpm-alpine@sha256:e63a91d5cbde66e912dde0944d271833d20fc077092ace0e12789caf53a1cbca
+      tag: 35.0.4-fpm-alpine@sha256:edaf0c30b96e15e0b5492eb6f9f6d78ae17265ed5fcd07908f6607f7c939a4e2
     internalDatabase:
       enabled: false
     nextcloud:
