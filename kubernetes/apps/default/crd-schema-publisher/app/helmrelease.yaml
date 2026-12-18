@@ -8,7 +8,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 2026.1121.63640
+        tag: 2026.1217.223239
       url: oci://ghcr.io/sholdee/charts/crd-schema-publisher
   interval: 1h
   values:
