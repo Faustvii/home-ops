@@ -26,7 +26,7 @@ spec:
         - code
         - tools
         - vision
-    # Qwen3.8-Flash-Next on radiance (docker) on faust-desktop, 2x R9700.
+    # Qwen3.8-Flash-Next on radiance (docker) on desktop, 2x R9700.
     # Best effort: the desktop is not always on, so this is never the
     # defaultRoute. The router appends the request path (/v1/...) to url.
     # Reached through envoy-internal (desktop.yaml) so it fails in seconds
@@ -58,8 +58,30 @@ spec:
         - code
         - tools
         - vision
-  # Qwen4 has no other backend. Fail closed, so a request for it never
-  # falls through to QFN on Strix.
+    - name: desktop-mistral-5-nano
+      displayName: self-mistral-5-nano
+      tier: local
+      external:
+        provider: openai
+        url: https://desktop-llm.${SECRET_DOMAIN}
+        model: mistral-5-nano
+      timeout: 20m
+      capabilities:
+        - code
+        - tools
+        - vision
+    - name: desktop-muse15
+      displayName: self-muse15
+      tier: local
+      external:
+        provider: openai
+        url: https://desktop-llm.${SECRET_DOMAIN}
+        model: muse15
+      timeout: 20m
+      capabilities:
+        - code
+        - tools
+  # Desktop-only models must not fall through to QFN on Strix.
   # The QFN rule has no match. Both backends serve QFN, so every other
   # request tries the desktop first and falls back to Strix when the
   # desktop is off or fails. Rules run before the name match, so this also
@@ -74,6 +96,24 @@ spec:
         strategy: primary-fallback
         backends:
           - desktop-qwen4-35b-a3b
+    - name: mistral-5-nano-desktop-only
+      match:
+        models:
+          - self-mistral-5-nano
+      failClosed: true
+      route:
+        strategy: primary-fallback
+        backends:
+          - desktop-mistral-5-nano
+    - name: muse15-desktop-only
+      match:
+        models:
+          - self-muse15
+      failClosed: true
+      route:
+        strategy: primary-fallback
+        backends:
+          - desktop-muse15
     - name: qfn-prefer-desktop
       route:
         strategy: primary-fallback
