@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 9.4.6
+        tag: 9.4.7
       url: oci://ghcr.io/nextcloud/helm/nextcloud
   interval: 1h
   values:
