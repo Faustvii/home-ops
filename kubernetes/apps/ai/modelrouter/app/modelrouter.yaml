@@ -28,7 +28,8 @@ spec:
         - vision
     # Qwen3.8-Flash-Next on radiance (docker) on desktop, 2x R9700.
     # Best effort: the desktop is not always on, so this is never the
-    # defaultRoute. The router appends the request path (/v1/...) to url.
+    # defaultRoute and no rule sends QFN requests here. The router appends
+    # the request path (/v1/...) to url.
     # Reached through envoy-internal (desktop.yaml) so it fails in seconds
     # when the desktop is off.
     - name: desktop-qwen3-8-flash-next
@@ -82,10 +83,8 @@ spec:
         - code
         - tools
   # Desktop-only models must not fall through to QFN on Strix.
-  # The QFN rule has no match. Both backends serve QFN, so every other
-  # request tries the desktop first and falls back to Strix when the
-  # desktop is off or fails. Rules run before the name match, so this also
-  # catches requests that name a backend.
+  # There is no catch-all rule, so a QFN request goes to Strix only. The
+  # desktop QFN backend gets a request only when the request names it.
   rules:
     - name: qwen4-desktop-only
       match:
@@ -114,12 +113,6 @@ spec:
         strategy: primary-fallback
         backends:
           - desktop-muse15
-    - name: qfn-prefer-desktop
-      route:
-        strategy: primary-fallback
-        backends:
-          - desktop-qwen3-8-flash-next
-          - self-qwen3-8-flash-next
   # BackendNameMatch: the request's "model" selects the backend by
   # displayName; anything unmatched falls through to defaultRoute.
   defaultRouteStrategy: BackendNameMatch
