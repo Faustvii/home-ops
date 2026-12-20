@@ -8,7 +8,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 0.12.15
+        tag: 0.12.16
       url: oci://ghcr.io/home-operations/charts/miroir
   install:
     crds: CreateReplace
