@@ -402,7 +402,7 @@ spec:
             ingress.netpol.home.arpa/observability: allow
         image:
           repository: victoriametrics/victoria-metrics
-          tag: v1.158.0-enterprise
+          tag: v1.159.0-enterprise
         replicaCount: 1
         resources:
           limits:
