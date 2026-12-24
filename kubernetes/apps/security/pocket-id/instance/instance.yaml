@@ -25,7 +25,7 @@ spec:
     egress.netpol.home.arpa/postgres: allow
     ingress.netpol.home.arpa/envoy-external: allow
     ingress.netpol.home.arpa/host: allow
-  image: ghcr.io/pocket-id/pocket-id:v3.2.0@sha256:991ce5abd0f42214ae9f1d988860bcf86e3bdfec0abd9c6236fcba8e3719cba1
+  image: ghcr.io/pocket-id/pocket-id:v3.4.0@sha256:a8ea109244b62dec1384f70715ba6a9b1a3a155f86c6bcf8792a08915f85611d
   metrics:
     enabled: true
   # A node drain stops one replica at a time.
