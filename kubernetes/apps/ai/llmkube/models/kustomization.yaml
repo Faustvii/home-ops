@@ -6,10 +6,9 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./pvc-strix-cache.yaml
   - ./pvc-embedding-cache.yaml
-  # flash-next owns the whole Strix box (108Gi); the others are kept as
-  # swap-backs, their weights are still in the strix cache.
+  # Flash-Next and NemoChonk share the Strix box through strix-pool: one of
+  # them is loaded at a time.
   - ./qwen3.8-flash-next.yaml
-  # - ./qwen3.6-35b.yaml
-  # - ./qwen3.8-27b.yaml
-  # - ./nemotron.yaml
+  - ./nemochonk-nano.yaml
+  - ./modelpool-strix.yaml
   - ./qwen3-embedding.yaml

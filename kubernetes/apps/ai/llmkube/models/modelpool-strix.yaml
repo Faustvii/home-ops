@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/modelpool_v1alpha1.json
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: ModelPool
+metadata:
+  name: strix-pool
+spec:
+  # Strix holds one of these models at a time. A request through the router
+  # for the other one drains the loaded member when it is idle and loads the
+  # requested one. Flash-Next is the default, because kritika uses it.
+  nodeSelector:
+    kubernetes.io/hostname: talos-04
+  members:
+    - inferenceServiceRef:
+        name: qwen3.8-flash-next-strix
+    - inferenceServiceRef:
+        name: nemochonk-nano-strix
+  default: qwen3.8-flash-next-strix
+  # Back to Flash-Next after NemoChonk is idle for 30 minutes.
+  swapPolicy: reclaim
+  reclaimAfter: 30m
+  # A held request waits this long for the drain and the load. A cold
+  # Flash-Next load reads ~111GB from disk.
+  swapBudget: 15m
+  # A client that gives up within 10s (a probe) does not start a swap.
+  swapDelay: 10s

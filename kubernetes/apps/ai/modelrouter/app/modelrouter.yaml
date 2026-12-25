@@ -15,12 +15,27 @@ spec:
     # BackendNameMatch resolves the request's "model" field against.
     # name stays k8s-safe (^[a-z0-9][a-z0-9-]{0,62}$, no dots).
     #
-    # Qwen3.8-Flash-Next on gufo — the only model on the Strix box.
+    # Qwen3.8-Flash-Next on gufo, the default member of strix-pool.
     - name: self-qwen3-8-flash-next
       displayName: self-qwen3.8-flash-next
       tier: local
       inferenceServiceRef:
         name: qwen3.8-flash-next-strix
+      timeout: 20m
+      capabilities:
+        - code
+        - tools
+        - vision
+    # NemoChonk Nano on gufo, the other strix-pool member. A request for it
+    # unloads Flash-Next (see the mistral-5-nano rule). Ask for
+    # strix-mistral-5-nano to bench the Strix build.
+    - name: strix-mistral-5-nano
+      displayName: strix-mistral-5-nano
+      tier: local
+      inferenceServiceRef:
+        name: nemochonk-nano-strix
+      # gufo serves it as mistral-5-nano, not as the service name.
+      backendModelID: mistral-5-nano
       timeout: 20m
       capabilities:
         - code
@@ -95,15 +110,19 @@ spec:
         strategy: primary-fallback
         backends:
           - desktop-qwen4-35b-a3b
-    - name: mistral-5-nano-desktop-only
+    # Desktop first. Strix is the fallback only while Flash-Next is idle
+    # (IfIdle), so a desktop outage does not unload a running kritika review.
+    - name: mistral-5-nano
       match:
         models:
           - self-mistral-5-nano
       failClosed: true
       route:
         strategy: primary-fallback
+        poolActivation: IfIdle
         backends:
           - desktop-mistral-5-nano
+          - strix-mistral-5-nano
     - name: muse15-desktop-only
       match:
         models:

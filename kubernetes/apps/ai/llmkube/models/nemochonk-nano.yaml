@@ -1,0 +1,167 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/model_v1alpha1.json
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: nemochonk-nano
+spec:
+  # gufo docs/models/nemochonk-nano.md: Unsloth's UD-Q4_K_XL, its MTP layer
+  # and the BF16 vision projector, ~60GB. The operator downloads the files
+  # into the strix cache before the service starts (prefetch), so nothing is
+  # staged by hand.
+  files:
+    - UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf
+    - UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00002-of-00002.gguf
+    - mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf
+    - mmproj-BF16.gguf
+  fileSha256:
+    UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf: acaa1922b5c5ec587179a7781ae1d144a985b7929406e9a21c4d59dc0a594c8d
+    UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00002-of-00002.gguf: c874ab8b2eac25887ac94889ef1bf966f91945e35f107f020d1f1b84b94ff5c4
+    mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf: 634a6f417421b99bc16e02e1844e55b352406de3adbbd84e4df6fbb536ba69ce
+    mmproj-BF16.gguf: 6bbdcc3e5c69bc909d19fbd9f7eaaf35096018354398ec723198d932b0b1087b
+  format: gguf
+  hardware:
+    accelerator: rocm
+    gpu:
+      enabled: true
+      layers: 99
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: llm-amd-gpu
+      runtime: rocm
+      vendor: amd
+  mmproj: mmproj-BF16.gguf
+  modelCache:
+    claimName: llmkube-strix-cache
+  prefetch: true
+  # The strix cache is a local volume on talos-04.
+  prefetchNodeSelector:
+    kubernetes.io/hostname: talos-04
+  prefetchTolerations:
+    - effect: NoSchedule
+      key: llm-workload
+      operator: Exists
+  quantization: UD-Q4_K_XL
+  # Removing this Model removes its files from the strix cache.
+  reclaimPolicy: Delete
+  source: hf://unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF@230bd63684ec5070de38c6feecec8ce2767de429
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/inferenceservice_v1alpha1.json
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: nemochonk-nano-strix
+  annotations:
+    # strix-pool drains this member only when gufo runs no request.
+    inference.llmkube.dev/idle-metric: "llamacpp:requests_processing"
+spec:
+  # gufo (>= 0.44) serves NemoChonk natively. stageModel mounts the
+  # prefetched Model read-only at /models and sets LLMKUBE_MODEL_PATH (the
+  # first file) and LLMKUBE_MODEL_DIR.
+  command:
+    - gufo
+  args:
+    - serve
+    - llm
+    - --host
+    - 0.0.0.0
+    - --port
+    - "8080"
+    - --sessions
+    - "4"
+    - --max-pending
+    - "32"
+    - --max-pending-per-client
+    - "16"
+    - --max-request-bytes
+    - "67108864"
+    - --model
+    - $(LLMKUBE_MODEL_PATH)
+    - --mmproj
+    - $(LLMKUBE_MODEL_DIR)/mmproj-BF16.gguf
+    # The id the desktop serves it under, so clients use one name.
+    - --served-model-name
+    - mistral-5-nano
+    # The native window is 1M; 262144 is what the agents are set up for.
+    - --context
+    - "262144"
+    - --max-tokens
+    - "65536"
+    - --speculative
+    - mtp
+    - --mtp-model
+    - $(LLMKUBE_MODEL_DIR)/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf
+    # The whole model fits in memory; fail at load instead of streaming
+    # experts from disk.
+    - --stream-experts=false
+    # Prompt-continuation cache on disk (64GiB). One server owns a cache
+    # directory, so this is not Flash-Next's.
+    - --cache-disk
+    - /cache/continuation-nemochonk
+    - --cache-disk-bytes
+    - "68719476736"
+  containerPort: 8080
+  contextSize: 262144
+  endpoint:
+    port: 8080
+    type: ClusterIP
+  env:
+    - name: HSA_OVERRIDE_GFX_VERSION
+      value: "11.5.1"
+  extraVolumeMounts:
+    - name: gufo-cache
+      mountPath: /cache
+      subPath: gufo-cache
+  extraVolumes:
+    - name: gufo-cache
+      persistentVolumeClaim:
+        claimName: llmkube-strix-cache
+  image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.45.0@sha256:1a01863b63d4342e5c0f2ca0fc2be33e152421cee1f3f1ffc2b1a37603d25946
+  modelRef: nemochonk-nano
+  nodeSelector:
+    kubernetes.io/hostname: talos-04
+    topology.kubernetes.io/gpus: amd
+  podLabels:
+    ingress.netpol.home.arpa/host: allow
+    ingress.netpol.home.arpa/llmkube-inference: allow
+    ingress.netpol.home.arpa/observability: allow
+  podSecurityContext:
+    fsGroup: 102
+    fsGroupChangePolicy: OnRootMismatch
+  priority: high
+  # No replicas: strix-pool scales this member between 0 and 1.
+  probeOverrides:
+    liveness:
+      failureThreshold: 6
+      httpGet:
+        path: /health
+        port: 8080
+      initialDelaySeconds: 30
+      periodSeconds: 30
+    readiness:
+      failureThreshold: 6
+      httpGet:
+        path: /health
+        port: 8080
+      initialDelaySeconds: 20
+      periodSeconds: 10
+    startup:
+      # 1h for ~60GB of weights.
+      failureThreshold: 360
+      httpGet:
+        path: /health
+        port: 8080
+      periodSeconds: 10
+  # The box is shared with Flash-Next through strix-pool, one at a time.
+  resources:
+    cpu: "1"
+    memory: 108Gi
+  rolloutPolicy:
+    idleTimeoutSeconds: 86400
+    waitForIdle: false
+  runtime: generic
+  stageModel: true
+  tolerations:
+    - effect: NoSchedule
+      key: llm-workload
+      operator: Exists

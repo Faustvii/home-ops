@@ -35,7 +35,8 @@ kind: InferenceService
 metadata:
   name: qwen3.8-flash-next-strix
   annotations:
-    inference.llmkube.dev/idle-endpoint: /health
+    # strix-pool drains this member only when gufo runs no request.
+    inference.llmkube.dev/idle-metric: "llamacpp:requests_processing"
 spec:
   # gufo serves the model itself (runtime: generic). The operator neither
   # downloads nor mounts weights for generic runtimes, so the strix cache is
@@ -113,7 +114,7 @@ spec:
     - name: models
       persistentVolumeClaim:
         claimName: llmkube-strix-cache
-  image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.43.0@sha256:c4595aabf4e4222b0daa2966e851ef05612c3bc3704e12569fb838c4ae34cf6d
+  image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.45.0@sha256:1a01863b63d4342e5c0f2ca0fc2be33e152421cee1f3f1ffc2b1a37603d25946
   modelRef: qwen3.8-flash-next
   nodeSelector:
     kubernetes.io/hostname: talos-04
@@ -126,6 +127,7 @@ spec:
     fsGroup: 102
     fsGroupChangePolicy: OnRootMismatch
   priority: high
+  # No replicas: strix-pool scales this member between 0 and 1.
   probeOverrides:
     liveness:
       failureThreshold: 6
@@ -148,7 +150,6 @@ spec:
         path: /health
         port: 8080
       periodSeconds: 10
-  replicas: 1
   # ~111GB weights in unified memory; this one model owns the Strix box.
   resources:
     cpu: "1"
