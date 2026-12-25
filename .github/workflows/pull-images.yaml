@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # renovate: datasource=github-releases depName=kubernetes-sigs/cri-tools
-  CRICTL_VERSION: "1.38.0"
+  # renovate: datasource=github-releases depName=kubernetes/kubernetes
+  KUBECTL_VERSION: "1.37.4"
 
 jobs:
   extract-images:
@@ -67,7 +67,15 @@ jobs:
         image: ${{ fromJSON(needs.extract-images.outputs.images) }}
       max-parallel: 3
       fail-fast: false
+    timeout-minutes: 60
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/image-prepull
+          sparse-checkout-cone-mode: false
+
       - name: Setup Mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -78,5 +86,30 @@ jobs:
       - name: Pull Image
         env:
           IMAGE: ${{ matrix.image }}
+          POD: prepull-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
           MISE_GITHUB_TOKEN: ${{ github.token }}
-        run: mise exec "aqua:kubernetes-sigs/cri-tools/crictl@${CRICTL_VERSION}" -- crictl pull "$IMAGE"
+        run: |
+          mise exec "aqua:kubernetes/kubernetes/kubectl@${KUBECTL_VERSION}" -- bash -euo pipefail -s <<'SCRIPT'
+          if [[ ! "$IMAGE" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@-]*$ ]]; then
+            echo "::error::Unexpected image reference: $IMAGE"
+            exit 1
+          fi
+          trap 'kubectl -n image-prepull delete pod "$POD" --ignore-not-found --wait=false' EXIT
+          sed -e "s|__POD__|${POD}|" -e "s|__IMAGE__|${IMAGE}|" .github/image-prepull/pod.yaml | kubectl create -f -
+          while :; do
+            ready="$(kubectl -n image-prepull get pod "$POD" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}')"
+            if [[ "$ready" == "True" ]]; then
+              echo "Pulled ${IMAGE} on $(kubectl -n image-prepull get pod "$POD" -o jsonpath='{.spec.nodeName}')"
+              exit 0
+            fi
+            reason="$(kubectl -n image-prepull get pod "$POD" -o jsonpath='{.status.containerStatuses[0].state.waiting.reason}')"
+            case "$reason" in
+              ImagePullBackOff | InvalidImageName | ErrImageNeverPull)
+                kubectl -n image-prepull get events --field-selector "involvedObject.name=${POD}"
+                echo "::error::Could not pull ${IMAGE}: ${reason}"
+                exit 1
+                ;;
+            esac
+            sleep 5
+          done
+          SCRIPT

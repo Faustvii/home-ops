@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.0/resourcequota-v1.json
+# The workflow pulls at most 3 images at once; the quota leaves room for pods that wait for deletion.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: prepull-quota
+spec:
+  hard:
+    pods: "6"

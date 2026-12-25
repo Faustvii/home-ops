@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.0/namespace-v1.json
+# The pull-images workflow creates pods here so that the kubelet pulls PR images before the merge.
+# The PR image is only mounted as an image volume, and the cluster default-deny policy gives the pods no network.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: image-prepull
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
