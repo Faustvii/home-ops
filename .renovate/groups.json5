@@ -34,6 +34,8 @@
         "/kubelet/",
         "aqua:kubernetes/kubernetes/kubectl",
         "kubernetes/kubernetes/kubectl",
+        // KUBECTL_VERSION in .github/workflows/pull-images.yaml
+        "kubernetes/kubernetes",
       ],
       group: {
         commitMessageTopic: "{{{groupName}}} group",
