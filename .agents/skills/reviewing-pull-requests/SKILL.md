@@ -110,7 +110,9 @@ merge; its `groupName` rules say which PRs move several packages at once,
 each of which the review covers. The `type/*` label comes from
 `.renovate/labels.json5` here and the breaking `!` from the PR title:
 compare the two, and note a major without `!` or a `!` on a patch or
-digest. Neither needs the shared presets these files extend: do not fetch
+digest. The shared preset puts `!` only in the title of a major update and
+of a minor update from 0.x, so `!` beside a `type/minor` label on a 0.x
+version is not a finding. Neither needs the shared presets these files extend: do not fetch
 them.
 
 ## A change under `kubernetes/`
@@ -149,6 +151,24 @@ wrong edit that gets applied is worse than none.
 
 A finding anchors to the changed line in the diff; name the dependent
 file and line in its explanation.
+
+### Accepted here
+
+These are decisions, not findings:
+
+- An app without a login of its own, when only the `envoy-internal` gateway
+  exposes its web port. A release that adds an endpoint or an admin action
+  behind that port does not change that. A route on `envoy-external`, a
+  LoadBalancer Service for that port, or a new port is judged as usual.
+- The queries, labels and layout of a Grafana dashboard that upstream
+  publishes. A dashboard update is a finding only when it breaks here, such
+  as a panel that needs a datasource or a metric this cluster does not have.
+- A failed upgrade that stops and does not roll back. The `cluster-apps`
+  Kustomization in `kubernetes/flux/cluster/ks.yaml` sets the
+  `RemediateOnFailure` upgrade strategy with no retries on every
+  HelmRelease, because a rollback can start the old version on a database
+  that the new version already migrated. A HelmRelease that adds upgrade
+  `remediation` or `strategy: rollback` is a finding.
 
 ## What a check proves
 
