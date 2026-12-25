@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.0/limitrange-v1.json
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: prepull-limits
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 10m
+        memory: 16Mi
+      defaultRequest:
+        cpu: 1m
+        memory: 8Mi
+      max:
+        cpu: 10m
+        memory: 16Mi

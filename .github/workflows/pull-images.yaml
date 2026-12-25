@@ -1,0 +1,122 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Pull the images that a pull request adds onto a cluster node before the merge.
+# Spegel then serves them to the other nodes, so pods do not wait on the upstream registry.
+name: "Pull Images"
+
+on:
+  pull_request:
+    branches: ["main"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # renovate: datasource=github-releases depName=kubernetes/kubernetes
+  KUBECTL_VERSION: "1.37.4"
+
+jobs:
+  extract-images:
+    name: Pull Images - Extract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      images: ${{ steps.extract.outputs.images }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup flate
+        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+        with:
+          cache: true
+          # renovate: datasource=github-tags depName=home-operations/flate
+          version: v0.8.3
+
+      # flate 0.8.3 "diff images" renders fewer HelmReleases on the base side when the PR changes
+      # cluster-apps (e.g. a new namespace), so every chart image looks new. Compare two full lists instead.
+      # Images with an unresolved ${VAR} cannot be pulled, so they are dropped.
+      - name: Extract Images
+        id: extract
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FLATE_BASE: ""
+        run: |
+          git worktree add --detach "${RUNNER_TEMP}/base" "$BASE_SHA"
+          flate get images -p "${RUNNER_TEMP}/base/kubernetes/flux/cluster" --restrict-egress -o json > "${RUNNER_TEMP}/base-images.json"
+          flate get images -p ./kubernetes/flux/cluster --restrict-egress -o json > "${RUNNER_TEMP}/head-images.json"
+          images="$(jq -c --slurpfile base "${RUNNER_TEMP}/base-images.json" \
+            '[.[] | select(. as $i | $base[0] | index($i) | not) | select(contains("$") | not)]' \
+            "${RUNNER_TEMP}/head-images.json")"
+          echo "images=${images}" >> "$GITHUB_OUTPUT"
+          echo "$images" | jq .
+
+  pull-images:
+    if: >-
+      ${{
+        needs.extract-images.outputs.images != '[]' &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      }}
+    needs: extract-images
+    name: Pull Images - Pull
+    runs-on: home-ops-runner
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        image: ${{ fromJSON(needs.extract-images.outputs.images) }}
+      max-parallel: 3
+      fail-fast: false
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/image-prepull
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: false
+          install: false
+
+      # crictl pulls through the CRI like the kubelet does, so containerd keeps the layers for spegel.
+      - name: Pull Image
+        env:
+          IMAGE: ${{ matrix.image }}
+          POD: prepull-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mise exec "aqua:kubernetes/kubernetes/kubectl@${KUBECTL_VERSION}" -- bash -euo pipefail -s <<'SCRIPT'
+          if [[ ! "$IMAGE" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@-]*$ ]]; then
+            echo "::error::Unexpected image reference: $IMAGE"
+            exit 1
+          fi
+          trap 'kubectl -n image-prepull delete pod "$POD" --ignore-not-found --wait=false' EXIT
+          sed -e "s|__POD__|${POD}|" -e "s|__IMAGE__|${IMAGE}|" .github/image-prepull/pod.yaml | kubectl create -f -
+          while :; do
+            ready="$(kubectl -n image-prepull get pod "$POD" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}')"
+            if [[ "$ready" == "True" ]]; then
+              echo "Pulled ${IMAGE} on $(kubectl -n image-prepull get pod "$POD" -o jsonpath='{.spec.nodeName}')"
+              exit 0
+            fi
+            reason="$(kubectl -n image-prepull get pod "$POD" -o jsonpath='{.status.containerStatuses[0].state.waiting.reason}')"
+            case "$reason" in
+              ImagePullBackOff | InvalidImageName | ErrImageNeverPull)
+                kubectl -n image-prepull get events --field-selector "involvedObject.name=${POD}"
+                echo "::error::Could not pull ${IMAGE}: ${reason}"
+                exit 1
+                ;;
+            esac
+            sleep 5
+          done
+          SCRIPT

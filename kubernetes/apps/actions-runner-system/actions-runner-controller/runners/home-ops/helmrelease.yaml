@@ -32,6 +32,8 @@ spec:
     template:
       metadata:
         labels:
+          # The pull-images workflow creates pods in image-prepull.
+          egress.netpol.home.arpa/apiserver: allow
           egress.netpol.home.arpa/internet-https: allow
           runner: *name
       spec:
@@ -42,8 +44,8 @@ spec:
                   matchLabels:
                     runner: *name
                 topologyKey: kubernetes.io/hostname
-        # Plain jobs do not need Kubernetes API credentials.
-        automountServiceAccountToken: false
+        # The token can only manage pods in image-prepull (kubernetes/apps/image-prepull).
+        serviceAccountName: *name
         containers:
           - command:
               - /home/runner/run.sh
