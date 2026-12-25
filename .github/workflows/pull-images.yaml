@@ -40,14 +40,21 @@ jobs:
           # renovate: datasource=github-tags depName=home-operations/flate
           version: v0.8.3
 
+      # flate 0.8.3 "diff images" renders fewer HelmReleases on the base side when the PR changes
+      # cluster-apps (e.g. a new namespace), so every chart image looks new. Compare two full lists instead.
       # Images with an unresolved ${VAR} cannot be pulled, so they are dropped.
       - name: Extract Images
         id: extract
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          FLATE_PATH: ./kubernetes/flux/cluster
+          FLATE_BASE: ""
         run: |
-          images="$(flate diff images --base "$BASE_SHA" --restrict-egress -o json | jq -c '[.[] | select(contains("$") | not)]')"
+          git worktree add --detach "${RUNNER_TEMP}/base" "$BASE_SHA"
+          flate get images -p "${RUNNER_TEMP}/base/kubernetes/flux/cluster" --restrict-egress -o json > "${RUNNER_TEMP}/base-images.json"
+          flate get images -p ./kubernetes/flux/cluster --restrict-egress -o json > "${RUNNER_TEMP}/head-images.json"
+          images="$(jq -c --slurpfile base "${RUNNER_TEMP}/base-images.json" \
+            '[.[] | select(. as $i | $base[0] | index($i) | not) | select(contains("$") | not)]' \
+            "${RUNNER_TEMP}/head-images.json")"
           echo "images=${images}" >> "$GITHUB_OUTPUT"
           echo "$images" | jq .
 
