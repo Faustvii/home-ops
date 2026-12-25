@@ -141,6 +141,8 @@ spec:
     # Callers of the router are listed in networkpolicy.yaml. The desktop
     # backend is reached through envoy-internal.
     podLabels:
+      # The proxy scales strix-pool members through the API server.
+      egress.netpol.home.arpa/apiserver: allow
       egress.netpol.home.arpa/envoy-internal: allow
       egress.netpol.home.arpa/llmkube-inference: allow
       # Envoy reaches only backends that carry this label.
