@@ -82,9 +82,11 @@ spec:
     # The id the desktop serves it under, so clients use one name.
     - --served-model-name
     - mistral-5-nano
-    # The native window is 1M; 262144 is what the agents are set up for.
+    # The native 1M window. At 262144 long agent sessions loop on
+    # compaction: compact, re-read, compact again. K/V pages are mapped as
+    # they are written, so idle sessions cost no memory.
     - --context
-    - "262144"
+    - "1048576"
     - --max-tokens
     - "65536"
     - --speculative
@@ -101,7 +103,7 @@ spec:
     - --cache-disk-bytes
     - "68719476736"
   containerPort: 8080
-  contextSize: 262144
+  contextSize: 1048576
   endpoint:
     port: 8080
     type: ClusterIP
