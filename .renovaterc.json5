@@ -24,10 +24,17 @@
       enabled: false,
     },
     {
-      description: "vchord moved to the home-operations build of pgsty/vchord. Ignore the cnpg preset's vchord-scratch pin.",
+      description: "vchord comes from the pgsty CNPG extension image. Ignore the cnpg preset's vchord-scratch pin.",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
       enabled: false,
+    },
+    {
+      description: "The kritika Database vchord pin is bare semver. Read it from the pgsty image tags of the PG 19 row.",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/pgsty/cnpg/vchord"],
+      matchFileNames: ["kubernetes/apps/kritika/kritika/db/database.yaml"],
+      extractVersion: "^(?<version>\\d+\\.\\d+\\.\\d+)-19$",
     },
     {
       description: "Silo tags every main build as build-N. Offer updates weekly.",

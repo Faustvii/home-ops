@@ -24,7 +24,7 @@ spec:
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
-    name: postgresql
+    name: postgresql-minimal
     major: ${CNPG_MAJOR:=19}
 
   primaryUpdateStrategy: unsupervised
@@ -33,6 +33,11 @@ spec:
   primaryUpdateMethod: switchover
 
   postgresql:
+    # The minimal image has no pgvector, so every cluster loads it from the
+    # catalog row. A patch that adds an extension replaces this list, so it
+    # must list pgvector again.
+    extensions:
+      - name: pgvector
     # A commit waits for the standby while it is healthy; with the standby
     # down, writes go on without it.
     synchronous:

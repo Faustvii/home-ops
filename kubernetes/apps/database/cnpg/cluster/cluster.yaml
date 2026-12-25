@@ -21,7 +21,7 @@ spec:
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
-    name: postgresql
+    name: postgresql-minimal
     major: 19
 
   # CNPG replicates between instances and backs up through barman, so the

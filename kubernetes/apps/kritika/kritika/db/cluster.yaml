@@ -15,20 +15,21 @@ spec:
       ingress.netpol.home.arpa/observability: allow
 
   # The image comes from the catalog row for this major. A major upgrade
-  # changes major here and serverName below together. The standard image
-  # ships pgvector; vchord (the pgsty fork of VectorChord) comes from the
-  # same catalog row as an image-volume extension and is preloaded.
+  # changes major here and serverName below together. pgvector and vchord
+  # (the pgsty fork of VectorChord) come from the same catalog row as
+  # image-volume extensions, and vchord is preloaded.
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
-    name: postgresql
+    name: postgresql-minimal
     major: 19
   enableSuperuserAccess: false
 
   postgresql:
-    # The catalog row holds the vchord image and paths. The vchord pin in
+    # The catalog row holds the extension images. The vchord pin in
     # database.yaml moves with the vchord tag in the catalog.
     extensions:
+      - name: pgvector
       - name: vchord
     shared_preload_libraries:
       - vchord

@@ -3,6 +3,29 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ClusterImageCatalog
 metadata:
+  name: postgresql-minimal
+spec:
+  # One row per Postgres major. Renovate keeps each row inside its major; add
+  # the next major as a new row by hand. A cluster loads a row extension only
+  # when it lists that extension by name. The minimal image has no pgvector,
+  # so components/cnpg lists pgvector on every cluster.
+  images:
+    - major: 19
+      image: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie@sha256:fadec19fa20bff42f0bdeeb340b990b1f82fcd15510b8dcc942f9f362a893206
+      extensions:
+        - name: pgvector
+          image:
+            reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-19-trixie@sha256:5fd407c00776c8ec8d0a7773254b69150058688c98f1edfc3da3db204f09a894
+        - name: vchord
+          image:
+            reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19@sha256:b153163e0c6d131f946849c9fb18b4e40bd5da375d83585a0bcc45af84c0893f
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/clusterimagecatalog_v1.json
+# CNPG does not fail over a Cluster while its catalog is missing. Keep this
+# until every Cluster uses postgresql-minimal.
+apiVersion: postgresql.cnpg.io/v1
+kind: ClusterImageCatalog
+metadata:
   name: postgresql
 spec:
   # One row per Postgres major. Renovate keeps each row inside its major; add
