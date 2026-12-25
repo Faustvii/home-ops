@@ -1,0 +1,82 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Pull the images that a pull request adds onto a cluster node before the merge.
+# Spegel then serves them to the other nodes, so pods do not wait on the upstream registry.
+name: "Pull Images"
+
+on:
+  pull_request:
+    branches: ["main"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # renovate: datasource=github-releases depName=kubernetes-sigs/cri-tools
+  CRICTL_VERSION: "1.38.0"
+
+jobs:
+  extract-images:
+    name: Pull Images - Extract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      images: ${{ steps.extract.outputs.images }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup flate
+        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+        with:
+          cache: true
+          # renovate: datasource=github-tags depName=home-operations/flate
+          version: v0.8.3
+
+      # Images with an unresolved ${VAR} cannot be pulled, so they are dropped.
+      - name: Extract Images
+        id: extract
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FLATE_PATH: ./kubernetes/flux/cluster
+        run: |
+          images="$(flate diff images --base "$BASE_SHA" --restrict-egress -o json | jq -c '[.[] | select(contains("$") | not)]')"
+          echo "images=${images}" >> "$GITHUB_OUTPUT"
+          echo "$images" | jq .
+
+  pull-images:
+    if: >-
+      ${{
+        needs.extract-images.outputs.images != '[]' &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      }}
+    needs: extract-images
+    name: Pull Images - Pull
+    runs-on: home-ops-runner
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        image: ${{ fromJSON(needs.extract-images.outputs.images) }}
+      max-parallel: 3
+      fail-fast: false
+    steps:
+      - name: Setup Mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: false
+          install: false
+
+      # crictl pulls through the CRI like the kubelet does, so containerd keeps the layers for spegel.
+      - name: Pull Image
+        env:
+          IMAGE: ${{ matrix.image }}
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+        run: mise exec "aqua:kubernetes-sigs/cri-tools/crictl@${CRICTL_VERSION}" -- crictl pull "$IMAGE"

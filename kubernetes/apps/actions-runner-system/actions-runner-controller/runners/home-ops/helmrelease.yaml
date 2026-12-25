@@ -47,8 +47,24 @@ spec:
         containers:
           - command:
               - /home/runner/run.sh
+            env:
+              - name: IMAGE_SERVICE_ENDPOINT
+                value: unix:///run/containerd/containerd.sock
             image: ghcr.io/home-operations/actions-runner:2.339.1@sha256:134b7ee276b3f4aa1dc2b5284355605110fea03d3517a21d9b14838b1e52a1dc
             name: runner
+            # The pull-images workflow runs crictl against the node's containerd.
+            # This socket is root on the node, so only that workflow uses this runner.
+            volumeMounts:
+              - mountPath: /run/containerd/containerd.sock
+                name: containerd
         securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
+          # The socket is root:root 0660.
+          supplementalGroups:
+            - 0
+        volumes:
+          - name: containerd
+            hostPath:
+              path: /run/containerd/containerd.sock
+              type: Socket

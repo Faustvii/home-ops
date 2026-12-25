@@ -1,7 +1,8 @@
 ---
 helmDefaults:
   cleanupOnFail: true
-  forceConflicts: true
+  # Client-side apply, so Flux can drop fields a chart removes after it takes over the release.
+  serverSide: "false"
   wait: true
   waitForJobs: true
 
