@@ -36,5 +36,7 @@ spec:
     serviceMonitor:
       enabled: true
     spegel:
+      # Talos owns the mirror configuration, see talos/all/12-spegel-mirror.yaml.tpl.
+      containerdMirrorAdd: false
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
       containerdSock: /run/containerd/containerd.sock
