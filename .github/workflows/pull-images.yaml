@@ -16,7 +16,7 @@ concurrency:
 
 env:
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
-  KUBECTL_VERSION: "1.37.4"
+  KUBECTL_VERSION: "1.38.0"
 
 jobs:
   extract-images:
