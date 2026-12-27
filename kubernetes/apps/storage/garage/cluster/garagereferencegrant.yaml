@@ -26,6 +26,11 @@ spec:
       namespace: nextcloud
 
     - kind: GarageKey
+      namespace: optio
+    - kind: GarageBucket
+      namespace: optio
+
+    - kind: GarageKey
       namespace: observability
     - kind: GarageBucket
       namespace: observability
