@@ -50,9 +50,6 @@ metadata:
   name: &app optio
   namespace: &namespace optio
 spec:
-  dependsOn:
-    - name: optio-database
-      namespace: *namespace
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
