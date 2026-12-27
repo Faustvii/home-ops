@@ -2,17 +2,49 @@
   "uid": "alerts",
   "title": "Alerts",
   "description": "Alerts from vmalert. The data comes from the ALERTS and ALERTS_FOR_STATE series in VictoriaMetrics, so the history is kept. Watchdog and InfoInhibitor (severity none) are left out.",
-  "tags": ["alerts", "vmalert"],
+  "tags": [
+    "alerts",
+    "vmalert"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
   "editable": true,
   "refresh": "30s",
-  "time": {"from": "now-24h", "to": "now"},
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
   "links": [
-    {"title": "Alertmanager", "type": "link", "icon": "bell", "url": "https://alertmanager.${SECRET_DOMAIN}", "targetBlank": true},
-    {"title": "vmalert rules", "type": "link", "icon": "list-ul", "url": "https://vmsingle.${SECRET_DOMAIN}/vmui/#/rules", "targetBlank": true},
-    {"title": "Silences", "type": "link", "icon": "bell-slash", "url": "https://alertmanager.${SECRET_DOMAIN}/#/silences", "targetBlank": true}
+    {
+      "title": "Show all alerts",
+      "type": "link",
+      "icon": "arrow-left",
+      "url": "/d/alerts/alerts?var-alertname=$__all",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "title": "Alertmanager",
+      "type": "link",
+      "icon": "bell",
+      "url": "https://alertmanager.${SECRET_DOMAIN}",
+      "targetBlank": true
+    },
+    {
+      "title": "vmalert rules",
+      "type": "link",
+      "icon": "list-ul",
+      "url": "https://vmsingle.${SECRET_DOMAIN}/vmui/#/rules",
+      "targetBlank": true
+    },
+    {
+      "title": "Silences",
+      "type": "link",
+      "icon": "bell-slash",
+      "url": "https://alertmanager.${SECRET_DOMAIN}/#/silences",
+      "targetBlank": true
+    }
   ],
   "templating": {
     "list": [
@@ -20,15 +52,57 @@
         "name": "namespace",
         "label": "Namespace",
         "type": "query",
-        "datasource": {"type": "prometheus", "uid": "prometheus"},
-        "query": {"query": "label_values(ALERTS, namespace)", "refId": "namespace"},
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(ALERTS, namespace)",
+          "refId": "namespace"
+        },
         "definition": "label_values(ALERTS, namespace)",
         "refresh": 2,
         "sort": 1,
         "multi": true,
         "includeAll": true,
         "allValue": ".*",
-        "current": {"selected": true, "text": ["All"], "value": ["$__all"]}
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "alertname",
+        "label": "Alert",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(ALERTS{severity!=\"none\"}, alertname)",
+          "refId": "alertname"
+        },
+        "definition": "label_values(ALERTS{severity!=\"none\"}, alertname)",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
       }
     ]
   },
@@ -37,119 +111,830 @@
       "id": 1,
       "title": "Critical firing",
       "type": "stat",
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
-      "targets": [{"refId": "A", "instant": true, "expr": "count(ALERTS{alertstate=\"firing\", severity=\"critical\", namespace=~\"$namespace\"}) or vector(0)"}],
-      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}, "overrides": []},
-      "options": {"colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "center", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "count(ALERTS{alertstate=\"firing\", severity=\"critical\", namespace=~\"$namespace\", alertname=~\"$alertname\"}) or vector(0)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     },
     {
       "id": 2,
       "title": "Warning firing",
       "type": "stat",
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
-      "targets": [{"refId": "A", "instant": true, "expr": "count(ALERTS{alertstate=\"firing\", severity=~\"warning|info\", namespace=~\"$namespace\"}) or vector(0)"}],
-      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 1}]}}, "overrides": []},
-      "options": {"colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "center", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "count(ALERTS{alertstate=\"firing\", severity=~\"warning|info\", namespace=~\"$namespace\", alertname=~\"$alertname\"}) or vector(0)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     },
     {
       "id": 3,
       "title": "Pending",
       "description": "The rule condition is true, but the 'for' time has not passed yet.",
       "type": "stat",
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
-      "targets": [{"refId": "A", "instant": true, "expr": "count(ALERTS{alertstate=\"pending\", severity!=\"none\", namespace=~\"$namespace\"}) or vector(0)"}],
-      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "blue", "value": 1}]}}, "overrides": []},
-      "options": {"colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "center", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "count(ALERTS{alertstate=\"pending\", severity!=\"none\", namespace=~\"$namespace\", alertname=~\"$alertname\"}) or vector(0)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "blue",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     },
     {
       "id": 4,
       "title": "Alert rules fired in range",
       "type": "stat",
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
-      "targets": [{"refId": "A", "instant": true, "expr": "count(count by (alertname) (max_over_time(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\"}[$__range]))) or vector(0)"}],
-      "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "purple"}}, "overrides": []},
-      "options": {"colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "center", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "count(count by (alertname) (max_over_time(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\", alertname=~\"$alertname\"}[$__range]))) or vector(0)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     },
     {
       "id": 5,
       "title": "Firing now",
       "type": "table",
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 4},
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
       "targets": [
         {
           "refId": "A",
           "instant": true,
           "format": "table",
-          "expr": "sort_desc(label_transform(label_transform(label_transform(label_join((time() - ALERTS_FOR_STATE{severity!=\"none\", namespace=~\"$namespace\"}) and ignoring(alertstate) ALERTS{alertstate=\"firing\"}, \"target\", \" \", \"exported_alertname\", \"source_workload\", \"destination_workload\", \"deployment\", \"statefulset\", \"daemonset\", \"job_name\", \"pvc\", \"pod\", \"name\", \"node\", \"url\"), \"target\", \"kube-state-metrics-[^ ]+\", \"\"), \"target\", \"\\\\s+\", \" \"), \"target\", \"^ +| +$\", \"\"))"
+          "expr": "sort_desc(label_transform(label_transform(label_transform(label_join((time() - ALERTS_FOR_STATE{severity!=\"none\", namespace=~\"$namespace\", alertname=~\"$alertname\"}) and ignoring(alertstate) ALERTS{alertstate=\"firing\"}, \"target\", \" \", \"exported_alertname\", \"source_workload\", \"destination_workload\", \"deployment\", \"statefulset\", \"daemonset\", \"job_name\", \"pvc\", \"pod\", \"name\", \"node\", \"url\"), \"target\", \"kube-state-metrics-[^ ]+\", \"\"), \"target\", \"\\\\s+\", \" \"), \"target\", \"^ +| +$\", \"\"))"
         }
       ],
       "transformations": [
-        {"id": "filterFieldsByName", "options": {"include": {"names": ["alertname", "severity", "namespace", "target", "Value"]}}},
-        {"id": "organize", "options": {"indexByName": {"severity": 0, "alertname": 1, "namespace": 2, "target": 3, "Value": 4}, "renameByName": {"alertname": "Alert", "severity": "Severity", "namespace": "Namespace", "target": "Target", "Value": "Firing for"}}}
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "alertname",
+                "severity",
+                "namespace",
+                "target",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "severity": 0,
+              "alertname": 1,
+              "namespace": 2,
+              "target": 3,
+              "Value": 4
+            },
+            "renameByName": {
+              "alertname": "Alert",
+              "severity": "Severity",
+              "namespace": "Namespace",
+              "target": "Target",
+              "Value": "Firing for"
+            }
+          }
+        }
       ],
       "fieldConfig": {
-        "defaults": {"custom": {"align": "left", "filterable": true}},
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "filterable": true
+          }
+        },
         "overrides": [
-          {"matcher": {"id": "byName", "options": "Firing for"}, "properties": [{"id": "unit", "value": "s"}, {"id": "decimals", "value": 0}, {"id": "custom.width", "value": 120}]},
-          {"matcher": {"id": "byName", "options": "Severity"}, "properties": [
-            {"id": "custom.width", "value": 110},
-            {"id": "custom.cellOptions", "value": {"type": "color-background", "mode": "basic"}},
-            {"id": "mappings", "value": [{"type": "value", "options": {"critical": {"color": "red", "index": 0}, "warning": {"color": "orange", "index": 1}, "info": {"color": "blue", "index": 2}}}]}
-          ]}
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Firing for"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "critical": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "warning": {
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "info": {
+                        "color": "blue",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alert"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Drill down into $${__value.raw}",
+                    "url": "/d/alerts/alerts?var-alertname=$${__value.raw}&$${namespace:queryparam}&$${__url_time_range}"
+                  },
+                  {
+                    "title": "Open $${__value.raw} in Alertmanager",
+                    "url": "https://alertmanager.${SECRET_DOMAIN}/#/alerts?filter=%7Balertname%3D%22$${__value.raw}%22%7D",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
-      "options": {"showHeader": true, "cellHeight": "sm", "footer": {"show": false}, "sortBy": [{"displayName": "Firing for", "desc": false}]}
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Firing for",
+            "desc": false
+          }
+        ]
+      }
     },
     {
       "id": 6,
       "title": "Alert history",
       "description": "When each alert rule was firing. Red is critical, orange is warning or info.",
       "type": "state-timeline",
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "gridPos": {"h": 12, "w": 24, "x": 0, "y": 13},
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
       "targets": [
         {
           "refId": "A",
           "legendFormat": "{{alertname}}",
-          "expr": "max by (alertname) (ALERTS{alertstate=\"firing\", severity=\"critical\", namespace=~\"$namespace\"}) * 2 or max by (alertname) (ALERTS{alertstate=\"firing\", severity=~\"warning|info\", namespace=~\"$namespace\"})"
+          "expr": "max by (alertname) (ALERTS{alertstate=\"firing\", severity=\"critical\", namespace=~\"$namespace\", alertname=~\"$alertname\"}) * 2 or max by (alertname) (ALERTS{alertstate=\"firing\", severity=~\"warning|info\", namespace=~\"$namespace\", alertname=~\"$alertname\"})"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {"mode": "thresholds"},
-          "thresholds": {"mode": "absolute", "steps": [{"color": "transparent", "value": null}, {"color": "orange", "value": 1}, {"color": "red", "value": 2}]},
-          "mappings": [{"type": "value", "options": {"1": {"text": "warning", "color": "orange", "index": 0}, "2": {"text": "critical", "color": "red", "index": 1}}}],
-          "custom": {"fillOpacity": 85, "lineWidth": 0, "spanNulls": false}
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "warning",
+                  "color": "orange",
+                  "index": 0
+                },
+                "2": {
+                  "text": "critical",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "links": [
+            {
+              "title": "Drill down into $${__field.labels.alertname}",
+              "url": "/d/alerts/alerts?var-alertname=$${__field.labels.alertname}&$${namespace:queryparam}&$${__url_time_range}"
+            }
+          ]
         },
         "overrides": []
       },
-      "options": {"showValue": "never", "mergeValues": true, "alignValue": "left", "rowHeight": 0.8, "legend": {"showLegend": false}, "tooltip": {"mode": "single"}}
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Instances of $alertname in range",
+      "description": "Each instance that fired in the selected range, with the time it fired and when it was last seen. Click an alert name in another panel to filter this one.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "format": "table",
+          "expr": "sort_desc(label_transform(label_transform(label_transform(label_join(duration_over_time(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\", alertname=~\"$alertname\"}[$__range], 5m), \"target\", \" \", \"exported_alertname\", \"source_workload\", \"destination_workload\", \"deployment\", \"statefulset\", \"daemonset\", \"job_name\", \"pvc\", \"pod\", \"name\", \"node\", \"url\"), \"target\", \"kube-state-metrics-[^ ]+\", \"\"), \"target\", \"\\\\s+\", \" \"), \"target\", \"^ +| +$\", \"\"))"
+        },
+        {
+          "refId": "B",
+          "instant": true,
+          "format": "table",
+          "expr": "1000 * label_transform(label_transform(label_transform(label_join(tlast_over_time(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\", alertname=~\"$alertname\"}[$__range]), \"target\", \" \", \"exported_alertname\", \"source_workload\", \"destination_workload\", \"deployment\", \"statefulset\", \"daemonset\", \"job_name\", \"pvc\", \"pod\", \"name\", \"node\", \"url\"), \"target\", \"kube-state-metrics-[^ ]+\", \"\"), \"target\", \"\\\\s+\", \" \"), \"target\", \"^ +| +$\", \"\")"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "alertname",
+                "severity",
+                "namespace",
+                "target",
+                "Value #A",
+                "Value #B"
+              ]
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "severity": 0,
+              "alertname": 1,
+              "namespace": 2,
+              "target": 3,
+              "Value #A": 4,
+              "Value #B": 5
+            },
+            "renameByName": {
+              "alertname": "Alert",
+              "severity": "Severity",
+              "namespace": "Namespace",
+              "target": "Target",
+              "Value #A": "Firing time",
+              "Value #B": "Last seen"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Firing time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last seen"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "critical": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "warning": {
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "info": {
+                        "color": "blue",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alert"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Drill down into $${__value.raw}",
+                    "url": "/d/alerts/alerts?var-alertname=$${__value.raw}&$${namespace:queryparam}&$${__url_time_range}"
+                  },
+                  {
+                    "title": "Open $${__value.raw} in Alertmanager",
+                    "url": "https://alertmanager.${SECRET_DOMAIN}/#/alerts?filter=%7Balertname%3D%22$${__value.raw}%22%7D",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Firing time",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "title": "Instance history of $alertname",
+      "description": "When each instance was firing. Pick one alert to keep this readable.",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{alertname}} {{target}}",
+          "expr": "max by (alertname, target) (label_transform(label_transform(label_transform(label_join(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\", alertname=~\"$alertname\"}, \"target\", \" \", \"exported_alertname\", \"source_workload\", \"destination_workload\", \"deployment\", \"statefulset\", \"daemonset\", \"job_name\", \"pvc\", \"pod\", \"name\", \"node\", \"url\"), \"target\", \"kube-state-metrics-[^ ]+\", \"\"), \"target\", \"\\\\s+\", \" \"), \"target\", \"^ +| +$\", \"\"))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "firing",
+                  "color": "orange",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "links": [
+            {
+              "title": "Drill down into $${__field.labels.alertname}",
+              "url": "/d/alerts/alerts?var-alertname=$${__field.labels.alertname}&$${namespace:queryparam}&$${__url_time_range}"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
     },
     {
       "id": 7,
       "title": "Longest firing in range",
       "description": "The longest time that one instance of each rule was firing in the selected range.",
       "type": "bargauge",
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 25},
-      "targets": [{"refId": "A", "instant": true, "legendFormat": "{{alertname}}", "expr": "sort_desc(max by (alertname) (duration_over_time(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\"}[$__range], 5m)))"}],
-      "fieldConfig": {"defaults": {"unit": "s", "min": 0, "color": {"mode": "continuous-YlRd"}}, "overrides": []},
-      "options": {"orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true, "valueMode": "text", "namePlacement": "left", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 47
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "{{alertname}}",
+          "expr": "sort_desc(max by (alertname) (duration_over_time(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\", alertname=~\"$alertname\"}[$__range], 5m)))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "continuous-YlRd"
+          },
+          "links": [
+            {
+              "title": "Drill down into $${__field.labels.alertname}",
+              "url": "/d/alerts/alerts?var-alertname=$${__field.labels.alertname}&$${namespace:queryparam}&$${__url_time_range}"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     },
     {
       "id": 8,
       "title": "Firing alerts by namespace",
       "type": "timeseries",
-      "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "gridPos": {"h": 10, "w": 12, "x": 12, "y": 25},
-      "targets": [{"refId": "A", "legendFormat": "{{namespace}}", "expr": "sum by (namespace) (label_set(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=\"\"}, \"namespace\", \"cluster\") or ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\", namespace!=\"\"})"}],
-      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "custom": {"drawStyle": "bars", "fillOpacity": 80, "stacking": {"mode": "normal", "group": "A"}, "lineWidth": 0}}, "overrides": []},
-      "options": {"legend": {"displayMode": "list", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}}
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 47
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{namespace}}",
+          "expr": "sum by (namespace) (label_set(ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=\"\"}, \"namespace\", \"cluster\") or ALERTS{alertstate=\"firing\", severity!=\"none\", namespace=~\"$namespace\", alertname=~\"$alertname\", namespace!=\"\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     }
   ]
 }
