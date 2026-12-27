@@ -11,3 +11,10 @@ resources:
   - ./pocketidoidcclient.yaml
   - ./pocketidusergroup.yaml
   - ./servicemonitor.yaml
+configMapGenerator:
+  # Grafana variables in the JSON use the $name form only: Flux substitutes the ${name} form.
+  - name: alerts-dashboard
+    files:
+      - alerts.json=./resources/alerts.json
+generatorOptions:
+  disableNameSuffixHash: true
