@@ -39,6 +39,8 @@ spec:
                       # np-x-a-optio-postgres admits clients by this label.
                       egress.netpol.home.arpa/postgres: allow
                       ingress.netpol.home.arpa/envoy-internal: allow
+                      # kubelet probes on /api/health come from the node.
+                      ingress.netpol.home.arpa/host: allow
   values:
     namespace: ${NAMESPACE}
     createNamespace: false

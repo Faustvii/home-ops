@@ -34,6 +34,11 @@ spec:
   # no opencode.json. @ai-sdk/openai-compatible speaks Chat Completions,
   # which every ModelRouter backend serves. Write $HOME, not the braced
   # form: Flux substitutes braced variables in this file.
+  # OpenCode compacts a session when it nears limit.context minus
+  # limit.output. Without a limit it never compacts, and the server rejects
+  # the request when the window is full. The context values are what the
+  # backends serve: NemoChonk 1M on desktop and Strix
+  # (llmkube/models/nemochonk-nano.yaml), Flash-Next 256K on Strix.
   setupCommands: |
     cd /workspace/repo && mise install
     mkdir -p "$HOME/.config/opencode"
@@ -49,8 +54,14 @@ spec:
             "apiKey": "unused"
           },
           "models": {
-            "self-mistral-5-nano": { "name": "NemoChonk Nano" },
-            "self-qwen3.8-flash-next": { "name": "Qwen3.8 Flash Next" }
+            "self-mistral-5-nano": {
+              "name": "NemoChonk Nano",
+              "limit": { "context": 1048576, "output": 32768 }
+            },
+            "self-qwen3.8-flash-next": {
+              "name": "Qwen3.8 Flash Next",
+              "limit": { "context": 262144, "output": 32768 }
+            }
           }
         }
       },
