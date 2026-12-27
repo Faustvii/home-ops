@@ -38,7 +38,7 @@ jobs:
     if: ${{ (github.event_name == 'pull_request' && !github.event.pull_request.draft) || github.event_name == 'workflow_dispatch' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false
 
       - name: Run reviewer
-        uses: misospace/pr-reviewer-action@c9f4c6b32eed0f27508265eb4533bf3484bec2b0 # v4.0.1
+        uses: misospace/pr-reviewer-action@v4.0.1
         with:
           github-token: ${{ github.token }}
           # On workflow_dispatch there is no pull_request context, so the

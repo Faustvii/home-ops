@@ -17,6 +17,17 @@
   ignorePaths: ["**/*.sops.*"],
   packageRules: [
     {
+      description: "actions.lock pins every action to a commit SHA. Keep version tags in workflows.",
+      matchManagers: ["github-actions"],
+      pinDigests: false,
+    },
+    {
+      description: "The gh-actions-lock verify action uses verify/vX.Y.Z tags.",
+      matchManagers: ["github-actions"],
+      matchPackageNames: ["github/gh-actions-lock"],
+      versioning: "regex:^verify/v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+    },
+    {
       description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
