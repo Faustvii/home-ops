@@ -28,13 +28,13 @@ jobs:
       images: ${{ steps.extract.outputs.images }}
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup flate
-        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+        uses: home-operations/flate/action@v0.8.3
         with:
           cache: true
           # renovate: datasource=github-tags depName=home-operations/flate
@@ -77,14 +77,14 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/image-prepull
           sparse-checkout-cone-mode: false
 
       - name: Setup Mise
-        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        uses: jdx/mise-action@v5.7.1
         with:
           cache: false
           install: false
