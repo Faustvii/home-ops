@@ -137,6 +137,9 @@ spec:
       enabled: true
       configMap: optio-config-as-code
       prune: true
+      # Without a slug the sync writes to the oldest workspace ("default",
+      # made at first start), but Pocket ID users join "organization".
+      workspace: organization
 
     # Routing is httproute.yaml on envoy-internal.
     ingress:
