@@ -12,7 +12,7 @@ spec:
         tag: 0.30.0
       url: oci://ghcr.io/jonwiggins/optio
   interval: 1h
-  # The chart has no pod label values, so the netpol labels go on with a patch.
+  # The chart has no pod label or extra env values, so these go on with a patch.
   postRenderers:
     - kustomize:
         patches:
@@ -41,6 +41,16 @@ spec:
                       ingress.netpol.home.arpa/envoy-internal: allow
                       # kubelet probes on /api/health come from the node.
                       ingress.netpol.home.arpa/host: allow
+                  spec:
+                    containers:
+                      - name: api
+                        env:
+                          # How long Optio waits for an agent pod to start
+                          # (default 5 min). The first pull of the 4.4 GB agent
+                          # image on a node takes longer, and Optio deletes the
+                          # pod mid-pull when the wait ends.
+                          - name: OPTIO_POD_READY_TIMEOUT_MS
+                            value: "1200000"
   values:
     namespace: ${NAMESPACE}
     createNamespace: false
