@@ -1,0 +1,75 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: optio-database
+  namespace: &namespace optio
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: &app optio
+  components:
+    - ../../../../components/cnpg
+    # A new app has no backup to restore. Remove after the first base backup.
+    - ../../../../components/cnpg/initdb
+  dependsOn:
+    - name: cnpg
+      namespace: database
+    - name: cnpg-catalog
+      namespace: database
+    - name: plugin-barman-cloud
+      namespace: database
+    - name: garage-cluster
+      namespace: storage
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/optio/optio/database
+  postBuild:
+    substitute:
+      APP: *app
+  # A removed manifest stays on the cluster; delete database objects by hand.
+  prune: false
+  sourceRef:
+    kind: ExternalArtifact
+    name: optio
+  targetNamespace: *namespace
+  timeout: 10m
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app optio
+  namespace: &namespace optio
+spec:
+  dependsOn:
+    - name: optio-database
+      namespace: *namespace
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: *app
+      namespace: *namespace
+  interval: 1h
+  path: ./kubernetes/apps/optio/optio/app
+  postBuild:
+    substitute:
+      APP: *app
+      NAMESPACE: *namespace
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
+  prune: true
+  retryInterval: 2m
+  sourceRef:
+    kind: ExternalArtifact
+    name: optio
+  targetNamespace: *namespace

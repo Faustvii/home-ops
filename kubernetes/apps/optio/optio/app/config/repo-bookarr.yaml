@@ -1,0 +1,88 @@
+---
+# Optio config-as-code: the Bookarr repository. Optio re-applies this file
+# every minute and puts back changes made in the UI.
+apiVersion: optio/v1
+kind: Repo
+metadata:
+  name: bookarr
+spec:
+  url: https://github.com/Faustvii/bookarr
+  defaultBranch: main
+  # The custom dind image (Optio base + dockerd + mise) from
+  # Faustvii/containers. With the image prefix in the HelmRelease, this
+  # resolves to ghcr.io/faustvii/containers/optio-agent-dind.
+  imagePreset: dind
+  # Testcontainers starts postgres:16-alpine. A workspace admin must also
+  # turn on allowDockerInDocker in the workspace settings.
+  dockerInDocker: true
+  testCommand: dotnet test
+
+  defaultAgentType: opencode
+  # Explicit null: any base URL makes Optio drop the provider key and point
+  # OpenCode's built-in openai provider at it (docs/litellm-proxy.md).
+  opencodeBaseUrl: null
+  # NemoChonk Nano codes. self-mistral-5-nano goes to the desktop first and
+  # to Strix only while Flash-Next is idle, so a coding run does not unload a
+  # running review there (modelrouter.yaml, rule mistral-5-nano).
+  opencodeModel: modelrouter/self-mistral-5-nano
+  # Runs when Optio initializes the repo pod's shared clone.
+  # mise installs what Bookarr's mise.toml names (.NET from global.json,
+  # Aspire, Node) into /home/agent, which is the repo pod's volume, so a
+  # restart reuses them. The image puts the mise shims on PATH and trusts
+  # /workspace.
+  # The OpenCode provider lives in OpenCode's global config, so Bookarr needs
+  # no opencode.json. @ai-sdk/openai-compatible speaks Chat Completions,
+  # which every ModelRouter backend serves. Write $HOME, not the braced
+  # form: Flux substitutes braced variables in this file.
+  # OpenCode compacts a session when it nears limit.context minus
+  # limit.output. Without a limit it never compacts, and the server rejects
+  # the request when the window is full. The context values are what the
+  # backends serve: NemoChonk 1M on desktop and Strix
+  # (llmkube/models/nemochonk-nano.yaml), Flash-Next 256K on Strix.
+  setupCommands: |
+    cd /workspace/repo && mise install
+    mkdir -p "$HOME/.config/opencode"
+    cat > "$HOME/.config/opencode/opencode.json" <<'JSON'
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "provider": {
+        "modelrouter": {
+          "npm": "@ai-sdk/openai-compatible",
+          "name": "LLMKube ModelRouter",
+          "options": {
+            "baseURL": "http://modelrouter-router-proxy.ai.svc.cluster.local:8080/v1",
+            "apiKey": "unused"
+          },
+          "models": {
+            "self-mistral-5-nano": {
+              "name": "NemoChonk Nano",
+              "limit": { "context": 1048576, "output": 32768 }
+            },
+            "self-qwen3.8-flash-next": {
+              "name": "Qwen3.8 Flash Next",
+              "limit": { "context": 262144, "output": 32768 }
+            }
+          }
+        }
+      },
+      "permission": { "external_directory": "allow", "bash": "allow" }
+    }
+    JSON
+
+  reviewEnabled: true
+  reviewTrigger: on_ci_pass
+  reviewAgentType: opencode
+  # Flash-Next reviews, on Strix.
+  reviewModel: modelrouter/self-qwen3.8-flash-next
+  autoResume: true
+  maxAutoResumes: 3
+  # Off until a few runs look right. With merge.confirmation in the
+  # HelmRelease, Optio then merges only PRs that someone confirmed.
+  autoMerge: false
+
+  # One model on Strix: one run at a time.
+  maxConcurrentTasks: 1
+  maxPodInstances: 1
+  podScope: repo
+  memoryRequest: 4Gi
+  memoryLimit: 12Gi

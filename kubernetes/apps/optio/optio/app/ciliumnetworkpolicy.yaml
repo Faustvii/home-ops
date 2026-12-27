@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# Traffic inside the namespace. Agent pods (managed-by: optio) get their own
+# NetworkPolicy from the chart (networkPolicy.enabled): DNS, the API, public
+# 80/443 and the ModelRouter. Nothing here lets them reach Dragonfly or Postgres.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-optio-api
+spec:
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app: optio-api
+  ingress:
+    # Agent pods call the API (git credential helper, run status).
+    - fromEndpoints:
+        - matchLabels:
+            managed-by: optio
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
