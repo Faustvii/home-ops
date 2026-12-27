@@ -83,6 +83,12 @@ spec:
       mode: standalone
       queuePrefix: "{optio}"
 
+    # The outbound guard blocks private addresses. Pocket ID resolves to the
+    # envoy-external gateway on the LAN, so OIDC discovery needs this.
+    outbound:
+      allowedHosts:
+        - idm.${SECRET_DOMAIN}
+
     auth:
       oidc:
         issuerUrl: https://idm.${SECRET_DOMAIN}

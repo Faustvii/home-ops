@@ -11,8 +11,6 @@ spec:
       app.kubernetes.io/name: &app optio
   components:
     - ../../../../components/cnpg
-    # A new app has no backup to restore. Remove after the first base backup.
-    - ../../../../components/cnpg/initdb
   dependsOn:
     - name: cnpg
       namespace: database
