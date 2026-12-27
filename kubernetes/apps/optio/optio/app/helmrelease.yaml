@@ -94,6 +94,9 @@ spec:
         issuerUrl: https://idm.${SECRET_DOMAIN}
         clientId: ${APP}
         displayName: Pocket ID
+        # Pocket ID sends the groups claim only for the groups scope, and
+        # Optio's default scopes leave it out.
+        scopes: openid email profile groups
         adminGroups: ["${APP}-admins"]
         requiredGroups: ["${APP}-admins"]
         autoJoinOrganization: true
