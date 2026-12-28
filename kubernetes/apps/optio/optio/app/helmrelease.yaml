@@ -129,7 +129,7 @@ spec:
         # be pinned here.
         repository: ghcr.io/faustvii/containers/optio-agent-dind
         prefix: ghcr.io/faustvii/containers/optio-agent-
-        tag: 1.0.0
+        tag: 1.1.0
       # Empty = runc. Docker-in-Docker cannot run under gVisor.
       runtimeClassName: ""
       podScope: repo
