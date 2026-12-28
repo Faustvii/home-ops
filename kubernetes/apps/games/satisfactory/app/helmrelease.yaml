@@ -30,37 +30,41 @@ spec:
         containers:
           app:
             image:
-              repository: docker.io/ich777/steamcmd
-              tag: satisfactory
+              repository: docker.io/robtme/satisfactory-server
+              tag: v1.10.0
             env:
-              GAME_ID: "1690800"
-              GAME_PARAMS: -log -unattended -multihome=0.0.0.0 -Port=7777 -ReliablePort=8888
-              GID: "1000"
-              UID: "1000"
+              MAXPLAYERS: "4"
+              MULTIHOME: "0.0.0.0"
+              PGID: "1000"
+              PUID: "1000"
+              SERVERGAMEPORT: "7777"
+              SERVERMESSAGINGPORT: "8888"
+              SKIPUPDATE: "false"
+              STEAMBETA: "false"
             probes:
               liveness: &probes
                 enabled: true
                 custom: true
                 spec:
-                  failureThreshold: 3
-                  periodSeconds: 10
-                  tcpSocket:
-                    port: &port 7777
-                  timeoutSeconds: 1
+                  exec:
+                    command: ["/home/steam/healthcheck.sh"]
+                  failureThreshold: 4
+                  periodSeconds: 30
+                  timeoutSeconds: 10
               readiness: *probes
               startup:
                 enabled: true
                 custom: true
                 spec:
-                  failureThreshold: 360
-                  periodSeconds: 10
-                  tcpSocket:
-                    port: *port
-                  timeoutSeconds: 1
+                  exec:
+                    command: ["/home/steam/healthcheck.sh"]
+                  failureThreshold: 120
+                  periodSeconds: 30
+                  timeoutSeconds: 10
             resources:
               requests:
                 cpu: 100m
-                memory: 2Gi
+                memory: 4Gi
               limits:
                 memory: 8Gi
             securityContext:
@@ -68,7 +72,7 @@ spec:
               capabilities:
                 add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "KILL", "SETGID", "SETUID"]
                 drop: ["ALL"]
-              # The entrypoint updates /etc/passwd and /opt/scripts at startup.
+              # The entrypoint updates account files and ownership at startup.
               readOnlyRootFilesystem: false
               runAsGroup: 0
               runAsNonRoot: false
@@ -77,7 +81,11 @@ spec:
       data:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
-          - path: /serverdata
+          - path: /config
+      dumps:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp/dumps
       tmp:
         type: emptyDir
         globalMounts:
@@ -88,7 +96,7 @@ spec:
         externalTrafficPolicy: Cluster
         ports:
           game-tcp:
-            port: *port
+            port: &port 7777
             protocol: TCP
           game-udp:
             port: *port
