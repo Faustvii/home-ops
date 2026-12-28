@@ -26,10 +26,6 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kguardian
             app.kubernetes.io/name: kguardian-llm-bridge
-        # Optio agent pods (repo pods and Jobs): OpenCode calls the model
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: optio
-            managed-by: optio
         # envoy-internal data-plane proxies, so the ingress/HTTPRoute
         # path (modelrouter.${SECRET_DOMAIN}) keeps working
         - matchLabels:
