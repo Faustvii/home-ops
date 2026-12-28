@@ -15,4 +15,4 @@ resources:
   - ./minecraft-system/servers/main/ks.yaml
   - ./minecraft-system/warden/ks.yaml
   - ./archisteamfarm/ks.yaml
-  # - ./satisfactory/ks.yaml
+  - ./satisfactory/ks.yaml
