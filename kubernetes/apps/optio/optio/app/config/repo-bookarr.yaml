@@ -32,44 +32,12 @@ spec:
   # Aspire, Node) into /home/agent, which is the repo pod's volume, so a
   # restart reuses them. The image puts the mise shims on PATH and trusts
   # /workspace.
-  # The OpenCode provider lives in OpenCode's global config, so Bookarr needs
-  # no opencode.json. @ai-sdk/openai-compatible speaks Chat Completions,
-  # which every ModelRouter backend serves. Write $HOME, not the braced
-  # form: Flux substitutes braced variables in this file.
-  # OpenCode compacts a session when it nears limit.context minus
-  # limit.output. Without a limit it never compacts, and the server rejects
-  # the request when the window is full. The context values are what the
-  # backends serve: NemoChonk 1M on desktop and Strix
-  # (llmkube/models/nemochonk-nano.yaml), Flash-Next 256K on Strix.
+  # The OpenCode provider for ModelRouter is in the image
+  # (/opt/opencode/opencode.json, OPENCODE_CONFIG_DIR). Optio overwrites
+  # ~/.config/opencode/opencode.json before every run, so a provider written
+  # here would be lost.
   setupCommands: |
     cd /workspace/repo && mise install
-    mkdir -p "$HOME/.config/opencode"
-    cat > "$HOME/.config/opencode/opencode.json" <<'JSON'
-    {
-      "$schema": "https://opencode.ai/config.json",
-      "provider": {
-        "modelrouter": {
-          "npm": "@ai-sdk/openai-compatible",
-          "name": "LLMKube ModelRouter",
-          "options": {
-            "baseURL": "http://modelrouter-router-proxy.ai.svc.cluster.local:8080/v1",
-            "apiKey": "unused"
-          },
-          "models": {
-            "self-mistral-5-nano": {
-              "name": "NemoChonk Nano",
-              "limit": { "context": 1048576, "output": 32768 }
-            },
-            "self-qwen3.8-flash-next": {
-              "name": "Qwen3.8 Flash Next",
-              "limit": { "context": 262144, "output": 32768 }
-            }
-          }
-        }
-      },
-      "permission": { "external_directory": "allow", "bash": "allow" }
-    }
-    JSON
 
   reviewEnabled: true
   reviewTrigger: on_ci_pass
