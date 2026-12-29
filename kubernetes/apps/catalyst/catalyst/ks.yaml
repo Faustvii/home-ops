@@ -90,9 +90,10 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg/app
+  # No dependsOn catalyst-database: its initdb needs the catalyst-postgres
+  # Secret from components/cnpg/app here. The ksgate gates hold the pods
+  # until the database is ready.
   dependsOn:
-    - name: catalyst-database
-      namespace: *namespace
     - name: catalyst-pki
       namespace: *namespace
   healthChecks:
