@@ -46,6 +46,13 @@ spec:
                 value: /cache/go/build
               - name: GOMODCACHE
                 value: /cache/go/mod
+              # mise reads its tools in place from the shared NFS cache. The
+              # workflows set cache: false on mise-action, so no job unpacks
+              # an archive over tools that another job uses.
+              - name: MISE_CACHE_DIR
+                value: /cache/mise/cache
+              - name: MISE_DATA_DIR
+                value: /cache/mise/data
             image: ghcr.io/home-operations/actions-runner:2.339.1@sha256:134b7ee276b3f4aa1dc2b5284355605110fea03d3517a21d9b14838b1e52a1dc
             name: runner
             resources:
@@ -56,8 +63,11 @@ spec:
                 cpu: 250m
                 memory: 512Mi
             volumeMounts:
+              # One folder per repo, so a pull request in one repo cannot change
+              # the cache of another repo.
               - mountPath: /cache
                 name: ci-cache
+                subPath: review
               - mountPath: /home/runner/_work
                 name: work
               # Test binaries and envtest's etcd go to RAM, not to the etcd disk.

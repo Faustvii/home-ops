@@ -1,6 +1,7 @@
 ---
-# Removes old entries from the shared CI cache. Every entry is keyed by its
-# version or content, so this only limits the size. Go trims GOCACHE itself.
+# Removes old entries from the shared CI cache, one folder per runner set.
+# Every entry is keyed by its version or content, so this only limits the size.
+# Go trims GOCACHE itself.
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/cronjob_v1.json
 apiVersion: batch/v1
 kind: CronJob
@@ -35,50 +36,71 @@ spec:
               args:
                 - |
                   set -eu
-                  cd /cache
+                  # 20 GiB per folder.
+                  LIMIT_KB=20971520
                   du -sh /cache || true
 
-                  # mise: one folder per installed tool version.
-                  if [ -d mise/data/installs ]; then
-                    find mise/data/installs -mindepth 2 -maxdepth 2 -mtime +30 -exec rm -rf {} +
-                  fi
-                  if [ -d mise/cache ]; then
-                    find mise/cache -mindepth 1 -maxdepth 1 -mtime +30 -exec rm -rf {} +
-                  fi
-
-                  # NuGet: one folder per package version.
-                  if [ -d nuget/packages ]; then
-                    find nuget/packages -mindepth 2 -maxdepth 2 -mtime +30 -exec rm -rf {} +
-                  fi
-                  for d in nuget/http-cache nuget/scratch; do
-                    if [ -d "$d" ]; then
-                      find "$d" -type f -mtime +30 -delete
+                  # Folders from before the cache got one folder per repo.
+                  # Go makes the module files read-only, so give write access
+                  # back before rm.
+                  for d in go mise npm nuget golangci-lint; do
+                    if [ -d "/cache/$d" ]; then
+                      chmod -R u+w "/cache/$d"
+                      rm -rf "/cache/$d"
                     fi
                   done
 
-                  # npm: cacache checks the integrity of each entry, so a
-                  # deleted file is only a cache miss.
-                  if [ -d npm ]; then
-                    find npm -type f -mtime +30 -delete
-                  fi
+                  # One folder per runner set (the subPath of its cache mount).
+                  for repo in bookarr review shelfglade warden; do
+                    [ -d "/cache/$repo" ] || continue
+                    cd "/cache/$repo"
 
-                  # golangci-lint: one folder per cache key.
-                  if [ -d golangci-lint ]; then
-                    find golangci-lint -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
-                  fi
-
-                  # Go modules: the nesting depth differs per module, so the
-                  # whole module cache is rebuilt every 30 days. Go makes the
-                  # files read-only, so give write access back before rm.
-                  if [ -d go/mod ]; then
-                    if [ ! -f go/mod.created ]; then
-                      touch go/mod.created
-                    elif [ -n "$(find go/mod.created -mtime +30)" ]; then
-                      chmod -R u+w go/mod
-                      rm -rf go/mod
-                      touch go/mod.created
+                    # mise and NuGet: the mtime of an installed version is the
+                    # install time, not the last use (noatime), so age would also
+                    # delete versions that jobs use every day. The pins in each
+                    # repo limit the growth, so these folders are only removed
+                    # when they get too large.
+                    for d in mise/data nuget/packages; do
+                      if [ -d "$d" ] && [ "$(du -sk "$d" | cut -f1)" -gt "$LIMIT_KB" ]; then
+                        echo "$repo/$d is over the limit, removing it"
+                        chmod -R u+w "$d"
+                        rm -rf "$d"
+                      fi
+                    done
+                    if [ -d mise/cache ]; then
+                      find mise/cache -mindepth 1 -maxdepth 1 -mtime +30 -exec rm -rf {} +
                     fi
-                  fi
+
+                    # Download caches: safe to delete by age.
+                    for d in nuget/http-cache nuget/scratch; do
+                      if [ -d "$d" ]; then
+                        find "$d" -type f -mtime +30 -delete
+                      fi
+                    done
+
+                    # npm: cacache checks the integrity of each entry, so a
+                    # deleted file is only a cache miss.
+                    if [ -d npm ]; then
+                      find npm -type f -mtime +30 -delete
+                    fi
+
+                    # golangci-lint: one folder per cache key.
+                    if [ -d golangci-lint ]; then
+                      find golangci-lint -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
+                    fi
+
+                    # Go modules: the nesting depth differs per module, so the
+                    # whole module cache is rebuilt every 30 days.
+                    if [ -d go/mod ]; then
+                      if [ ! -f go/mod.created ]; then
+                        touch go/mod.created
+                      elif [ -n "$(find go/mod.created -mtime +30)" ]; then
+                        chmod -R u+w go/mod
+                        rm -rf go/mod
+                        touch go/mod.created
+                      fi
+                    fi
+                  done
 
                   du -sh /cache || true
               resources:

@@ -49,17 +49,11 @@ spec:
         containers:
           - command:
               - /home/runner/run.sh
-            env:
-              # Go reads its caches in place from the shared NFS cache.
-              - name: GOCACHE
-                value: /cache/go/build
-              - name: GOMODCACHE
-                value: /cache/go/mod
             image: ghcr.io/home-operations/actions-runner:2.339.1@sha256:134b7ee276b3f4aa1dc2b5284355605110fea03d3517a21d9b14838b1e52a1dc
             name: runner
+            # No shared cache here: the jobs of this runner hold a Kubernetes
+            # token, and pull request jobs of other runners write to the cache.
             volumeMounts:
-              - mountPath: /cache
-                name: ci-cache
               - mountPath: /home/runner/_work
                 name: work
               # Test binaries and envtest's etcd go to RAM, not to the etcd disk.
@@ -69,9 +63,6 @@ spec:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
         volumes:
-          - name: ci-cache
-            persistentVolumeClaim:
-              claimName: ci-cache
           # Memory-backed, 6Gi in total per runner. This also replaces the
           # work emptyDir of the chart.
           - emptyDir:
