@@ -52,8 +52,39 @@ spec:
         containers:
           - command:
               - /home/runner/run.sh
+            env:
+              # Go reads its caches in place from the shared NFS cache.
+              - name: GOCACHE
+                value: /cache/go/build
+              - name: GOMODCACHE
+                value: /cache/go/mod
+              # npm reads its package cache (cacache, keyed by content) in place.
+              - name: npm_config_cache
+                value: /cache/npm
             image: ghcr.io/faustvii/containers/actions-runner:1.0.0@sha256:bb5967eb79e0131670dfa951262a9089efeed67ddd5bc020129471ee034d2824
             name: runner
+            volumeMounts:
+              - mountPath: /cache
+                name: ci-cache
+              - mountPath: /home/runner/_work
+                name: work
+              # Test binaries and envtest's etcd go to RAM, not to the etcd disk.
+              - mountPath: /tmp
+                name: tmp
         securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
+        volumes:
+          - name: ci-cache
+            persistentVolumeClaim:
+              claimName: ci-cache
+          # Memory-backed, 6Gi in total per runner. This also replaces the
+          # work emptyDir of the chart.
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 2Gi
+            name: tmp
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 4Gi
+            name: work

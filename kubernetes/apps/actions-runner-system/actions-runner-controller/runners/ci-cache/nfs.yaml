@@ -1,0 +1,40 @@
+---
+# Shared CI cache for all runner scale sets. Jobs read the tools and the Go
+# caches in place, so a warm cache does not write to the node disks (etcd).
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/v1/persistentvolume.json
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ci-cache-nfs-pv
+spec:
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 1Mi
+  # No nolock: jobs on different nodes install the same tool or module at the
+  # same time, and they must see the file locks of each other.
+  mountOptions:
+    - nfsvers=4
+    - tcp
+    - hard
+    - noresvport
+    - noatime
+    - nodiratime
+  nfs:
+    path: /mnt/standard/ci-cache
+    server: ${NFS_SERVER_IP}
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ci-cache-nfs
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/v1/persistentvolumeclaim.json
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ci-cache
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Mi
+  storageClassName: ci-cache-nfs

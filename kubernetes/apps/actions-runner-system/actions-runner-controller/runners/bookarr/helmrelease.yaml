@@ -54,8 +54,48 @@ spec:
         containers:
           - command:
               - /home/runner/run.sh
+            env:
+              # Go reads its caches in place from the shared NFS cache.
+              - name: GOCACHE
+                value: /cache/go/build
+              - name: GOMODCACHE
+                value: /cache/go/mod
+              # NuGet reads its packages in place from the shared NFS cache.
+              - name: NUGET_HTTP_CACHE_PATH
+                value: /cache/nuget/http-cache
+              - name: NUGET_PACKAGES
+                value: /cache/nuget/packages
+              # NuGet keeps its lock files here. On the share, restores in
+              # different pods wait for each other on a new package.
+              - name: NUGET_SCRATCH
+                value: /cache/nuget/scratch
+              # npm reads its package cache (cacache, keyed by content) in place.
+              - name: npm_config_cache
+                value: /cache/npm
             image: ghcr.io/home-operations/actions-runner:2.339.1@sha256:134b7ee276b3f4aa1dc2b5284355605110fea03d3517a21d9b14838b1e52a1dc
             name: runner
+            volumeMounts:
+              - mountPath: /cache
+                name: ci-cache
+              - mountPath: /home/runner/_work
+                name: work
+              # Test binaries and envtest's etcd go to RAM, not to the etcd disk.
+              - mountPath: /tmp
+                name: tmp
         securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
+        volumes:
+          - name: ci-cache
+            persistentVolumeClaim:
+              claimName: ci-cache
+          # Memory-backed, 6Gi in total per runner. This also replaces the
+          # work emptyDir of the chart.
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 2Gi
+            name: tmp
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 4Gi
+            name: work

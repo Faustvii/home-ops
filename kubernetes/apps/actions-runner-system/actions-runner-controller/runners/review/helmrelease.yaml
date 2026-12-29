@@ -40,11 +40,40 @@ spec:
         automountServiceAccountToken: false
         containers:
           - command: ["/home/runner/run.sh"]
+            env:
+              # Go reads its caches in place from the shared NFS cache.
+              - name: GOCACHE
+                value: /cache/go/build
+              - name: GOMODCACHE
+                value: /cache/go/mod
             image: ghcr.io/home-operations/actions-runner:2.339.1@sha256:134b7ee276b3f4aa1dc2b5284355605110fea03d3517a21d9b14838b1e52a1dc
             name: runner
             resources:
               limits:
-                memory: 1Gi
+                # The memory-backed tmp and work volumes (6Gi) count toward this limit.
+                memory: 7Gi
               requests:
                 cpu: 250m
                 memory: 512Mi
+            volumeMounts:
+              - mountPath: /cache
+                name: ci-cache
+              - mountPath: /home/runner/_work
+                name: work
+              # Test binaries and envtest's etcd go to RAM, not to the etcd disk.
+              - mountPath: /tmp
+                name: tmp
+        volumes:
+          - name: ci-cache
+            persistentVolumeClaim:
+              claimName: ci-cache
+          # Memory-backed, 6Gi in total per runner. This also replaces the
+          # work emptyDir of the chart.
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 2Gi
+            name: tmp
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 4Gi
+            name: work

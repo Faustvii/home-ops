@@ -1,0 +1,101 @@
+---
+# Removes old entries from the shared CI cache. Every entry is keyed by its
+# version or content, so this only limits the size. Go trims GOCACHE itself.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ci-cache-cleanup
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  # Sunday midday, away from the nightly Renovate waves.
+  schedule: "0 12 * * 0"
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          activeDeadlineSeconds: 3600
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: cleanup
+              image: docker.io/library/alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  cd /cache
+                  du -sh /cache || true
+
+                  # mise: one folder per installed tool version.
+                  if [ -d mise/data/installs ]; then
+                    find mise/data/installs -mindepth 2 -maxdepth 2 -mtime +30 -exec rm -rf {} +
+                  fi
+                  if [ -d mise/cache ]; then
+                    find mise/cache -mindepth 1 -maxdepth 1 -mtime +30 -exec rm -rf {} +
+                  fi
+
+                  # NuGet: one folder per package version.
+                  if [ -d nuget/packages ]; then
+                    find nuget/packages -mindepth 2 -maxdepth 2 -mtime +30 -exec rm -rf {} +
+                  fi
+                  for d in nuget/http-cache nuget/scratch; do
+                    if [ -d "$d" ]; then
+                      find "$d" -type f -mtime +30 -delete
+                    fi
+                  done
+
+                  # npm: cacache checks the integrity of each entry, so a
+                  # deleted file is only a cache miss.
+                  if [ -d npm ]; then
+                    find npm -type f -mtime +30 -delete
+                  fi
+
+                  # golangci-lint: one folder per cache key.
+                  if [ -d golangci-lint ]; then
+                    find golangci-lint -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
+                  fi
+
+                  # Go modules: the nesting depth differs per module, so the
+                  # whole module cache is rebuilt every 30 days. Go makes the
+                  # files read-only, so give write access back before rm.
+                  if [ -d go/mod ]; then
+                    if [ ! -f go/mod.created ]; then
+                      touch go/mod.created
+                    elif [ -n "$(find go/mod.created -mtime +30)" ]; then
+                      chmod -R u+w go/mod
+                      rm -rf go/mod
+                      touch go/mod.created
+                    fi
+                  fi
+
+                  du -sh /cache || true
+              resources:
+                limits:
+                  memory: 128Mi
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - mountPath: /cache
+                  name: ci-cache
+          volumes:
+            - name: ci-cache
+              persistentVolumeClaim:
+                claimName: ci-cache
