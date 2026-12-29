@@ -35,7 +35,7 @@ spec:
                 path: /spec/template/spec/volumes/1/emptyDir
                 value:
                   medium: Memory
-                  sizeLimit: 512Mi
+                  sizeLimit: 2Gi
               - op: test
                 path: /spec/template/spec/initContainers/1/name
                 value: dind
