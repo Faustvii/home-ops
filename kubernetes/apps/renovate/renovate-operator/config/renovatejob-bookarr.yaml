@@ -31,6 +31,9 @@ spec:
       cpu: 100m
       memory: 128Mi
   schedule: "17,47 * * * *"
+  scratchVolume:
+    medium: Memory
+    sizeLimit: 4Gi
   secretRef: renovate-secret
   discoveryFilters:
     - "Faustvii/bookarr"

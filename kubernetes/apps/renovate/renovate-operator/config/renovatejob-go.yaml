@@ -35,6 +35,9 @@ spec:
       cpu: 100m
       memory: 128Mi
   schedule: "7,37 * * * *"
+  scratchVolume:
+    medium: Memory
+    sizeLimit: 8Gi
   secretRef: renovate-secret
   discoveryFilters:
     - "Faustvii/warden"
