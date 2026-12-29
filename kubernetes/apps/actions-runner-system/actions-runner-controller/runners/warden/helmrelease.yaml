@@ -67,8 +67,11 @@ spec:
             image: ghcr.io/faustvii/containers/actions-runner:1.0.0@sha256:bb5967eb79e0131670dfa951262a9089efeed67ddd5bc020129471ee034d2824
             name: runner
             volumeMounts:
+              # One folder per repo, so a pull request in one repo cannot change
+              # the cache of another repo.
               - mountPath: /cache
                 name: ci-cache
+                subPath: warden
               - mountPath: /home/runner/_work
                 name: work
               # Test binaries and envtest's etcd go to RAM, not to the etcd disk.

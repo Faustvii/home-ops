@@ -82,8 +82,11 @@ spec:
             image: ghcr.io/home-operations/actions-runner:2.339.1@sha256:134b7ee276b3f4aa1dc2b5284355605110fea03d3517a21d9b14838b1e52a1dc
             name: runner
             volumeMounts:
+              # One folder per repo, so a pull request in one repo cannot change
+              # the cache of another repo.
               - mountPath: /cache
                 name: ci-cache
+                subPath: bookarr
               - mountPath: /home/runner/_work
                 name: work
               # Test binaries and envtest's etcd go to RAM, not to the etcd disk.

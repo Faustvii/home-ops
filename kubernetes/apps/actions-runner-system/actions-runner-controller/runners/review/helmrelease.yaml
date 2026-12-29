@@ -63,8 +63,11 @@ spec:
                 cpu: 250m
                 memory: 512Mi
             volumeMounts:
+              # One folder per repo, so a pull request in one repo cannot change
+              # the cache of another repo.
               - mountPath: /cache
                 name: ci-cache
+                subPath: review
               - mountPath: /home/runner/_work
                 name: work
               # Test binaries and envtest's etcd go to RAM, not to the etcd disk.
