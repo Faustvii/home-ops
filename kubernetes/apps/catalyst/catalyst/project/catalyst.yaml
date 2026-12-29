@@ -51,10 +51,10 @@ spec:
         labels: [agent-proposed]
   policy:
     suspended: false
-    # The runner image from release 0.0.3 (ghcr.io/faustvii/catalyst-runner:0.0.3).
+    # The runner image from release 0.0.4 (ghcr.io/faustvii/catalyst-runner:0.0.4).
     # Update this digest after each release.
     images:
-      default: ghcr.io/faustvii/catalyst-runner@sha256:461f3567e0d6a15dc7cea0a9b3ba1ded3cbf377a0b49328799e0b516ca00ead4
+      default: ghcr.io/faustvii/catalyst-runner@sha256:f619175415cc5a8225bf5cc77071b0dbc8728a91714d8fbe422410fb6deb2b4e
     models: [mistral-5-nano, qwen4, muse15]
     sandboxTiers: [plain]
     agentResources: {cpu: "4", memory: 8Gi}
