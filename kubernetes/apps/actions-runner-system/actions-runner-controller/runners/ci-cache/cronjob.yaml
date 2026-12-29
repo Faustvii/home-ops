@@ -36,6 +36,8 @@ spec:
               args:
                 - |
                   set -eu
+                  # 20 GiB per folder.
+                  LIMIT_KB=20971520
                   du -sh /cache || true
 
                   # Folders from before the cache got one folder per repo.
@@ -53,18 +55,23 @@ spec:
                     [ -d "/cache/$repo" ] || continue
                     cd "/cache/$repo"
 
-                    # mise: one folder per installed tool version.
-                    if [ -d mise/data/installs ]; then
-                      find mise/data/installs -mindepth 2 -maxdepth 2 -mtime +30 -exec rm -rf {} +
-                    fi
+                    # mise and NuGet: the mtime of an installed version is the
+                    # install time, not the last use (noatime), so age would also
+                    # delete versions that jobs use every day. The pins in each
+                    # repo limit the growth, so these folders are only removed
+                    # when they get too large.
+                    for d in mise/data nuget/packages; do
+                      if [ -d "$d" ] && [ "$(du -sk "$d" | cut -f1)" -gt "$LIMIT_KB" ]; then
+                        echo "$repo/$d is over the limit, removing it"
+                        chmod -R u+w "$d"
+                        rm -rf "$d"
+                      fi
+                    done
                     if [ -d mise/cache ]; then
                       find mise/cache -mindepth 1 -maxdepth 1 -mtime +30 -exec rm -rf {} +
                     fi
 
-                    # NuGet: one folder per package version.
-                    if [ -d nuget/packages ]; then
-                      find nuget/packages -mindepth 2 -maxdepth 2 -mtime +30 -exec rm -rf {} +
-                    fi
+                    # Download caches: safe to delete by age.
                     for d in nuget/http-cache nuget/scratch; do
                       if [ -d "$d" ]; then
                         find "$d" -type f -mtime +30 -delete
