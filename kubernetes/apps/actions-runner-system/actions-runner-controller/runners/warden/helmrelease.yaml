@@ -57,6 +57,13 @@ spec:
                 value: /cache/go/build
               - name: GOMODCACHE
                 value: /cache/go/mod
+              # mise reads its tools in place from the shared NFS cache. The
+              # workflows set cache: false on mise-action, so no job unpacks
+              # an archive over tools that another job uses.
+              - name: MISE_CACHE_DIR
+                value: /cache/mise/cache
+              - name: MISE_DATA_DIR
+                value: /cache/mise/data
             image: ghcr.io/faustvii/containers/actions-runner:1.0.0@sha256:bb5967eb79e0131670dfa951262a9089efeed67ddd5bc020129471ee034d2824
             name: runner
             volumeMounts:
