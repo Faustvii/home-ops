@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+# The catalyst operator sets this label on run pods. It works only in
+# catalyst-runs. The receiving side is in the catalyst app.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: np-e-a-to-catalyst-gateway
+spec:
+  enableDefaultDeny:
+    egress: false
+  endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: catalyst-runs
+      egress.netpol.home.arpa/catalyst-gateway: allow
+  egress:
+    # The GitHub proxy and the model API.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: catalyst
+            app.kubernetes.io/name: catalyst-gateway
+      toPorts:
+        - ports:
+            - port: "3128"
+              protocol: TCP
+            - port: "8081"
+              protocol: TCP
+    # The RunnerLink channel to the operator.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: catalyst
+            app.kubernetes.io/name: catalyst-operator
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP

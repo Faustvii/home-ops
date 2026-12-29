@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+# Agent code can listen on the pod IP (Aspire endpoints, dockerd), so no
+# connection into catalyst-runs is allowed. Replies to connections that the
+# pods open still pass.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: np-i-d-catalyst-runs
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: catalyst-runs
+  ingressDeny:
+    - fromEntities:
+        - all
