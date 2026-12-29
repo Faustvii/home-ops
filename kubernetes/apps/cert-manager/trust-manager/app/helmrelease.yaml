@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trust-manager
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: v0.26.0
+      url: oci://quay.io/jetstack/charts/trust-manager
+  interval: 1h
+  values:
+    app:
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        # The Bundle validation webhook.
+        ingress.netpol.home.arpa/apiserver: allow
+        ingress.netpol.home.arpa/host: allow
+        ingress.netpol.home.arpa/observability: allow
+      metrics:
+        service:
+          servicemonitor:
+            enabled: true
