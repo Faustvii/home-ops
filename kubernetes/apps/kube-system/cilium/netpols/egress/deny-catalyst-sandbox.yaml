@@ -1,0 +1,71 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+# Agent code runs in catalyst-runs. A deny wins over every allow, so a wrong
+# label cannot open the LAN or the cluster. What is left: CoreDNS, the
+# catalyst gateway and operator, and public IPv4 with the internet label.
+# The CIDR rules skip Cilium-managed pods and node IPs only while
+# policy-cidr-match-mode is empty. With "nodes", 192.168.0.0/16 also matches
+# the nodes.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: np-e-d-catalyst-sandbox
+spec:
+  enableDefaultDeny:
+    egress: false
+  endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: catalyst-runs
+  egressDeny:
+    - toEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+        - health
+        - ingress
+    - toCIDRSet:
+        - cidr: 0.0.0.0/8
+        - cidr: 10.0.0.0/8
+          # The ICMP rule in np-e-a-kubedns.
+          except:
+            - 10.43.0.10/32
+        - cidr: 100.64.0.0/10
+        - cidr: 127.0.0.0/8
+        - cidr: 169.254.0.0/16
+        - cidr: 172.16.0.0/12
+        - cidr: 192.0.0.0/24
+        - cidr: 192.168.0.0/16
+        - cidr: 198.18.0.0/15
+        - cidr: 224.0.0.0/3
+        - cidr: ::/0
+    # No mail from agent code.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+      toPorts:
+        - ports:
+            - port: "25"
+              protocol: TCP
+    # Every pod namespace except catalyst and kube-system, catalyst-runs
+    # included. Exists keeps world and CIDR identities out of this rule.
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: NotIn
+              values: [catalyst, kube-system]
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+          matchExpressions:
+            - key: k8s-app
+              operator: NotIn
+              values: [kube-dns]
+    # The database, the migrate Job and every later pod in catalyst.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: catalyst
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: NotIn
+              values: [catalyst-gateway, catalyst-operator]

@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+# The catalyst gateway makes the outbound calls for agent code, so it gets
+# the same CIDR guard as the run pods. It still needs ModelRouter, its
+# database and the API server, which are pods or entities, not CIDRs.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: np-e-d-catalyst-gateway-cidr
+spec:
+  enableDefaultDeny:
+    egress: false
+  endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: catalyst
+      app.kubernetes.io/name: catalyst-gateway
+  egressDeny:
+    - toCIDRSet:
+        - cidr: 0.0.0.0/8
+        - cidr: 10.0.0.0/8
+          except:
+            - 10.43.0.10/32
+        - cidr: 100.64.0.0/10
+        - cidr: 127.0.0.0/8
+        - cidr: 169.254.0.0/16
+        - cidr: 172.16.0.0/12
+        - cidr: 192.0.0.0/24
+        - cidr: 192.168.0.0/16
+        - cidr: 198.18.0.0/15
+        - cidr: 224.0.0.0/3
+        - cidr: ::/0
