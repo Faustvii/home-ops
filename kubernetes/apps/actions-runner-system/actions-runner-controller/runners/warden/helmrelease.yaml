@@ -12,41 +12,8 @@ spec:
         tag: 0.15.1
       url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
   interval: 1h
-  # Keep Docker layers and the per-pod externals copy off the etcd disk.
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              group: actions.github.com
-              version: v1alpha1
-              kind: AutoscalingRunnerSet
-            patch: |
-              - op: add
-                path: /spec/template/spec/volumes/-
-                value:
-                  name: docker-data
-                  emptyDir:
-                    medium: Memory
-                    sizeLimit: 8Gi
-              - op: test
-                path: /spec/template/spec/volumes/1/name
-                value: dind-externals
-              - op: replace
-                path: /spec/template/spec/volumes/1/emptyDir
-                value:
-                  medium: Memory
-                  sizeLimit: 2Gi
-              - op: test
-                path: /spec/template/spec/initContainers/1/name
-                value: dind
-              - op: add
-                path: /spec/template/spec/initContainers/1/volumeMounts/-
-                value:
-                  name: docker-data
-                  mountPath: /var/lib/docker
   values:
-    containerMode:
-      type: dind
+    # Custom DinD follows the chart pod-template example; leave containerMode unset.
     controllerServiceAccount:
       name: actions-runner-controller
       namespace: actions-runner-system
@@ -84,6 +51,10 @@ spec:
           - command:
               - /home/runner/run.sh
             env:
+              - name: DOCKER_HOST
+                value: unix:///var/run/docker.sock
+              - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
+                value: "120"
               # Go reads its caches in place from the shared NFS cache.
               - name: GOCACHE
                 value: /cache/go/build
@@ -99,6 +70,8 @@ spec:
             image: ghcr.io/faustvii/containers/actions-runner:1.0.0@sha256:bb5967eb79e0131670dfa951262a9089efeed67ddd5bc020129471ee034d2824
             name: runner
             volumeMounts:
+              - mountPath: /var/run
+                name: dind-sock
               # One folder per repo, so a pull request in one repo cannot change
               # the cache of another repo.
               - mountPath: /cache
@@ -109,15 +82,84 @@ spec:
               # Test binaries and envtest's etcd go to RAM, not to the etcd disk.
               - mountPath: /tmp
                 name: tmp
+        initContainers:
+          - args:
+              - -r
+              - /home/runner/externals/.
+              - /home/runner/tmpDir/
+            command:
+              - cp
+            image: ghcr.io/faustvii/containers/actions-runner:1.0.0@sha256:bb5967eb79e0131670dfa951262a9089efeed67ddd5bc020129471ee034d2824
+            name: init-dind-externals
+            volumeMounts:
+              - mountPath: /home/runner/tmpDir
+                name: dind-externals
+          - args:
+              - dockerd
+              - --host=unix:///var/run/docker.sock
+              - --group=$(DOCKER_GROUP_GID)
+            env:
+              - name: DOCKER_GROUP_GID
+                value: '123'
+            image: docker:dind
+            name: dind
+            restartPolicy: Always
+            securityContext:
+              privileged: true
+            startupProbe:
+              exec:
+                command:
+                  - docker
+                  - info
+              failureThreshold: 24
+              initialDelaySeconds: 0
+              periodSeconds: 5
+            volumeMounts:
+              - mountPath: /home/runner/_work
+                name: work
+              - mountPath: /var/run
+                name: dind-sock
+              - mountPath: /home/runner/externals
+                name: dind-externals
+              - mountPath: /var/lib/docker
+                name: docker-data
+        securityContext:
+            privileged: true
+          startupProbe:
+            exec:
+              command:
+              - docker
+              - info
+            failureThreshold: 24
+            initialDelaySeconds: 0
+            periodSeconds: 5
+          volumeMounts:
+          - mountPath: /home/runner/_work
+            name: work
+          - mountPath: /var/run
+            name: dind-sock
+          - mountPath: /home/runner/externals
+            name: dind-externals
+          - mountPath: /var/lib/docker
+            name: docker-data
         securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
         volumes:
+          - emptyDir: {}
+            name: dind-sock
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 2Gi
+            name: dind-externals
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 8Gi
+            name: docker-data
           - name: ci-cache
             persistentVolumeClaim:
               claimName: ci-cache
-          # Memory-backed, 6Gi in total per runner. This also replaces the
-          # work emptyDir of the chart.
+          # Workspace and temporary build files also stay in RAM.
           - emptyDir:
               medium: Memory
               sizeLimit: 2Gi
