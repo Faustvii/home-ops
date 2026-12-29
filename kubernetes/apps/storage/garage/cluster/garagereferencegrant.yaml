@@ -6,6 +6,11 @@ metadata:
 spec:
   from:
     - kind: GarageKey
+      namespace: catalyst
+    - kind: GarageBucket
+      namespace: catalyst
+
+    - kind: GarageKey
       namespace: kritika
     - kind: GarageBucket
       namespace: kritika
