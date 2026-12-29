@@ -1,0 +1,134 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: catalyst-runs
+  namespace: &namespace catalyst
+spec:
+  interval: 1h
+  path: ./kubernetes/apps/catalyst/catalyst/runs
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: catalyst
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: catalyst-pki
+  namespace: &namespace catalyst
+spec:
+  dependsOn:
+    - name: catalyst-runs
+      namespace: *namespace
+    - name: trust-manager
+      namespace: cert-manager
+  healthCheckExprs:
+    - apiVersion: trust.cert-manager.io/v1alpha1
+      kind: Bundle
+      current: status.conditions.exists(e, e.type == 'Synced' && e.status == 'True')
+  interval: 1h
+  path: ./kubernetes/apps/catalyst/catalyst/pki
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: catalyst
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: catalyst-database
+  namespace: &namespace catalyst
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: &app catalyst
+  components:
+    - ../../../../components/cnpg
+    # New cluster with no backup yet. Remove after the first base backup.
+    - ../../../../components/cnpg/initdb
+  dependsOn:
+    - name: cnpg
+      namespace: database
+    - name: cnpg-catalog
+      namespace: database
+    - name: plugin-barman-cloud
+      namespace: database
+    - name: garage-cluster
+      namespace: storage
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/catalyst/catalyst/database
+  postBuild:
+    substitute:
+      APP: *app
+  # A removed manifest stays on the cluster; delete database objects by hand.
+  prune: false
+  sourceRef:
+    kind: ExternalArtifact
+    name: catalyst
+  targetNamespace: *namespace
+  timeout: 10m
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app catalyst
+  namespace: &namespace catalyst
+spec:
+  components:
+    - ../../../../components/cnpg/app
+  dependsOn:
+    - name: catalyst-database
+      namespace: *namespace
+    - name: catalyst-pki
+      namespace: *namespace
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: *app
+      namespace: *namespace
+  interval: 1h
+  path: ./kubernetes/apps/catalyst/catalyst/app
+  postBuild:
+    substitute:
+      APP: *app
+      NAMESPACE: *namespace
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: catalyst
+  targetNamespace: *namespace
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# The cluster layer of each repository: Project, ModelEndpoint and ModelHost.
+# Run pods and seed Jobs go to the namespace of their Project, and the
+# operator has RBAC in catalyst-runs only.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: catalyst-projects
+  namespace: catalyst
+spec:
+  dependsOn:
+    - name: catalyst
+      namespace: catalyst
+  interval: 1h
+  path: ./kubernetes/apps/catalyst/catalyst/project
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: catalyst
+  targetNamespace: catalyst-runs

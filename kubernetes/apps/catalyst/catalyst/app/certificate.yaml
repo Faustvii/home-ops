@@ -1,0 +1,41 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+# The RunnerLink listener. Run pods dial catalyst-operator-runner.catalyst.svc
+# and check that name against the catalyst CA.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: catalyst-runner-tls
+spec:
+  secretName: catalyst-runner-tls
+  dnsNames:
+    - catalyst-operator-runner.catalyst.svc
+    - catalyst-operator-runner.catalyst.svc.cluster.local
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    kind: ClusterIssuer
+    name: catalyst-ca
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+# The operator API. localhost is for kubectl port-forward; the CLI trusts the
+# CA through SSL_CERT_FILE.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: catalyst-api-tls
+spec:
+  secretName: catalyst-api-tls
+  dnsNames:
+    - catalyst-operator-api.catalyst.svc
+    - catalyst-operator-api.catalyst.svc.cluster.local
+    - localhost
+  ipAddresses:
+    - 127.0.0.1
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    kind: ClusterIssuer
+    name: catalyst-ca

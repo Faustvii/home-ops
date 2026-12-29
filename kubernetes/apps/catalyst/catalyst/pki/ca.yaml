@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
+# The private CA of catalyst. It signs the gateway leaf for github.com and
+# api.github.com, the gateway model listener, the operator RunnerLink and the
+# operator API. Run pods trust only this CA, so it must never sign anything
+# else. The CA Secret stays in cert-manager, the trust namespace of
+# trust-manager.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: catalyst-ca-selfsigned
+  namespace: cert-manager
+spec:
+  selfSigned: {}
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: catalyst-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: catalyst-ca
+  secretName: catalyst-ca
+  duration: 87600h # 10 years
+  renewBefore: 8760h
+  # A new key would invalidate every leaf until each one renews. Keep the key.
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Never
+  issuerRef:
+    kind: Issuer
+    name: catalyst-ca-selfsigned
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/clusterissuer_v1.json
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: catalyst-ca
+spec:
+  ca:
+    secretName: catalyst-ca
