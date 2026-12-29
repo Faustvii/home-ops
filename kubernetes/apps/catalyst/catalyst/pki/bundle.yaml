@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/trust.cert-manager.io/bundle_v1alpha1.json
+# The public CA as ConfigMap catalyst-runner-ca (key ca.crt) in both
+# namespaces. The operator mounts it to verify the gateway, and run pods use
+# it to verify the operator RunnerLink and the gateway leaves.
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: catalyst-runner-ca
+spec:
+  sources:
+    - secret:
+        name: catalyst-ca
+        key: ca.crt
+  target:
+    configMap:
+      key: ca.crt
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [catalyst, catalyst-runs]

@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.0/configmap-v1.json
+# The auth epoch that the operator and the gateway share. A new UUID makes
+# every issued runner and operator token invalid.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catalyst-auth-epoch
+data:
+  epoch: 713e3230-eefd-4ec3-a95b-a28767a590a1

@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.0/namespace-v1.json
+# Not in ../../namespace.yaml: the kustomize namespace transformer renames
+# every Namespace there to catalyst.
+# The Project, the run pods, the seed Jobs and their volumes. The docker
+# tier needs privileged pods here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: catalyst-runs
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/warn: privileged

@@ -1,0 +1,42 @@
+---
+# A ModelHost finds its endpointRef in its own namespace.
+apiVersion: catalyst.home.arpa/v1alpha1
+kind: ModelEndpoint
+metadata:
+  name: modelrouter
+spec:
+  # Only the gateway calls it, with the modelrouter egress label.
+  baseURL: http://modelrouter-router-proxy.ai.svc.cluster.local:8080/v1
+---
+# The desktop has the highest priority. It goes away when the desktop sleeps.
+apiVersion: catalyst.home.arpa/v1alpha1
+kind: ModelHost
+metadata:
+  name: desktop
+spec:
+  priority: 10
+  maxConcurrentRuns: 2
+  exclusive: false
+  models:
+    - model: mistral-5-nano
+      endpointRef: modelrouter
+      gatewayId: desktop-mistral-5-nano
+      contextWindow: 1048576
+---
+# Strix serves one model at a time. A switch unloads Flash-Next, which
+# Kritika uses.
+apiVersion: catalyst.home.arpa/v1alpha1
+kind: ModelHost
+metadata:
+  name: strix
+spec:
+  priority: 5
+  maxConcurrentRuns: 1
+  exclusive: true
+  switchWhen: idle
+  drainAfter: 10m
+  models:
+    - model: mistral-5-nano
+      endpointRef: modelrouter
+      gatewayId: strix-mistral-5-nano
+      contextWindow: 1048576

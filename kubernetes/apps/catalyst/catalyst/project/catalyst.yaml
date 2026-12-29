@@ -1,0 +1,103 @@
+---
+# Faustvii/catalyst itself. Plain tier, concurrentTasks 1, merge off and the
+# maintenance producer off until three clean tasks (docs/install.md in the
+# catalyst repository).
+apiVersion: catalyst.home.arpa/v1alpha1
+kind: Project
+metadata:
+  name: catalyst
+spec:
+  repository: {owner: Faustvii, name: catalyst}
+  githubAppRef: faustkin
+  github:
+    workflowsWrite: false
+  allowMissingConfig: false
+  cache:
+    storageClass: miroir-local
+    seedSize: 10Gi
+    taskSize: 10Gi
+    activeNodeWindow: 72h
+  networkProfileRef: catalyst-run-default
+  review:
+    trustedReviewers:
+      # Numeric GitHub user IDs (gh api users/<login> --jq .id).
+      - {id: kritika, login: "faust-review[bot]", githubId: 336635000, countsAsRound: true}
+      - {id: owner, login: Faustvii, githubId: 4357216, countsAsRound: false}
+  ci:
+    excludeChecks: []
+  labels:
+    stop: "agent:stop"
+    needsHuman: "agent:needs-human"
+    proposed: agent-proposed
+  defaults:
+    models: {default: mistral-5-nano}
+    review: {maxRounds: 3, requiredApprovals: [kritika]}
+    limits: {concurrentTasks: 1, concurrentRuns: 2, retries: 2, issuesPerDay: 3}
+    labels:
+      intake: ["agent:ready"]
+      exclude: [blocked]
+    # Mirrors producers.maintenance in .catalyst.yaml. The producer
+    # resolver reads spec.defaults (prompt: inline only today);
+    # enabled: false until three clean tasks, per docs/install.md.
+    producers:
+      maintenance:
+        enabled: false
+        schedule: "0 6 * * 1"
+        timeZone: UTC
+        prompt:
+          inline: "You are the weekly maintenance producer. Propose at most one valuable maintenance issue that is not already open. Search open issues first. End with report_result, outcome proposed."
+        tier: plain
+        maxIssues: 1
+        labels: [agent-proposed]
+  policy:
+    suspended: false
+    # The runner image from release 0.0.3 (ghcr.io/faustvii/catalyst-runner:0.0.3).
+    # Update this digest after each release.
+    images:
+      default: ghcr.io/faustvii/catalyst-runner@sha256:461f3567e0d6a15dc7cea0a9b3ba1ded3cbf377a0b49328799e0b516ca00ead4
+    models: [mistral-5-nano, qwen4, muse15]
+    sandboxTiers: [plain]
+    agentResources: {cpu: "4", memory: 8Gi}
+    review:
+      maxRounds: 3
+      protectedPaths:
+        - .github/workflows/
+        - .github/actions/
+        - CODEOWNERS
+        - .catalyst.yaml
+        - .catalyst/
+        - .kritika.yaml
+        - .kritika/
+        - mise.toml
+        - mise.*.toml
+    ci: {maxRounds: 3}
+    conflicts: {maxRounds: 3}
+    limits:
+      concurrentTasks: 2
+      concurrentRuns: 3
+      retries: 2
+      idleWarnAfter: 30m
+      idleAbortAfter: 60m
+      linger: 45m
+      issuesPerDay: 5
+    steps:
+      implement: {limits: {turns: 200, wallTime: 3h, tokens: 6000000}}
+      address-review: {limits: {turns: 120, wallTime: 2h, tokens: 3000000}}
+      fix-ci: {limits: {turns: 120, wallTime: 2h, tokens: 3000000}}
+      resolve-conflict: {limits: {turns: 60, wallTime: 1h, tokens: 2000000}}
+      produce: {limits: {turns: 60, wallTime: 30m, tokens: 1200000}}
+    seed:
+      minQuietPeriod: 15m
+      minInterval: 1h
+      minFullRebuildInterval: 72h
+      pullImages: []
+      placeholderFiles: []
+    producers:
+      maintenance: {maxIssues: 1, minInterval: 168h}
+    labels:
+      intakeAllowed: ["agent:ready"]
+      allowed: [agent-authored, agent-proposed]
+    merge:
+      allowedModes: ["off"]
+      allowedMethods: [squash]
+      protectedPaths: [.github/workflows/, .github/actions/, CODEOWNERS]

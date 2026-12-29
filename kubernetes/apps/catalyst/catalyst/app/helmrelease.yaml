@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: catalyst
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: 0.0.3
+      url: oci://ghcr.io/faustvii/charts/catalyst
+  interval: 1h
+  values:
+    # Flux owns both namespaces (../../namespace.yaml, ../runs).
+    namespaces:
+      create: false
+    # components/cnpg/app makes catalyst-postgres. All three clients use its
+    # owner role and the one catalyst database.
+    databaseKey: uri
+    migration:
+      databaseSecret: catalyst-postgres
+      podLabels:
+        egress.netpol.home.arpa/postgres: allow
+    operator:
+      databaseSecret: catalyst-postgres
+      devTokenSecret: catalyst-dev-token
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        egress.netpol.home.arpa/postgres: allow
+        # Kubelet probes.
+        ingress.netpol.home.arpa/host: allow
+    gateway:
+      enabled: true
+      databaseSecret: catalyst-postgres
+      podLabels:
+        egress.netpol.home.arpa/apiserver: allow
+        egress.netpol.home.arpa/modelrouter: allow
+        egress.netpol.home.arpa/postgres: allow
+        ingress.netpol.home.arpa/host: allow
+      # The faustkin App ID is public. A literal keeps offline renders whole.
+      appId: "6423687"
+      appKeySecret: catalyst-gateway-app-key
+      tls:
+        certManager:
+          issuerRef:
+            name: catalyst-ca
+            kind: ClusterIssuer
+    # Run pods and seed Jobs. np-e-a-to-catalyst-gateway opens the gateway and
+    # the operator; np-e-d-catalyst-sandbox cuts the internet label down to
+    # public IPv4.
+    runs:
+      podLabels:
+        egress.netpol.home.arpa/catalyst-gateway: allow
+        egress.netpol.home.arpa/internet: allow

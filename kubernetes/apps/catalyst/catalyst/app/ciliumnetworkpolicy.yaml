@@ -1,0 +1,117 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# The guards for run pods and the gateway are in kube-system/cilium/netpols,
+# so a prune of this app cannot remove them.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-catalyst-gateway
+spec:
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: catalyst-gateway
+  ingress:
+    # Run pods: the GitHub proxy and the model API, see np-e-a-to-catalyst-gateway.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: catalyst-runs
+            catalyst.home.arpa/role: run
+      toPorts:
+        - ports:
+            - port: "3128"
+              protocol: TCP
+            - port: "8081"
+              protocol: TCP
+    # Seed Jobs clone through the GitHub proxy and call no model.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: catalyst-runs
+            catalyst.home.arpa/role: seed
+      toPorts:
+        - ports:
+            - port: "3128"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: catalyst-operator
+      toPorts:
+        - ports:
+            - port: "3129"
+              protocol: TCP
+  egress:
+    # GitHub and the CONNECT upstreams. TCP 443 only, so not the shared
+    # internet-https label, which also opens UDP.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-a-catalyst-operator
+spec:
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: catalyst-operator
+  ingress:
+    # The RunnerLink channel of run pods and seed Jobs (the mount proof).
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: catalyst-runs
+          matchExpressions:
+            - key: catalyst.home.arpa/role
+              operator: In
+              values: [run, seed]
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: catalyst-gateway
+      toPorts:
+        - ports:
+            - port: "3129"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# components/cnpg admits every pod with the postgres label. No reader outside
+# catalyst needs this database, so deny the other namespaces.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-x-d-catalyst-postgres-foreign
+spec:
+  enableDefaultDeny:
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: catalyst-postgres
+  ingressDeny:
+    # Exists keeps world, host and other reserved identities out of the rule.
+    - fromEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: NotIn
+              values: [catalyst]
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
