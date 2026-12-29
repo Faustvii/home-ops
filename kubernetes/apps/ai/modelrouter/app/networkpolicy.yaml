@@ -22,6 +22,10 @@ spec:
             k8s:io.kubernetes.pod.namespace: kritika
             app.kubernetes.io/name: kritika
             app.kubernetes.io/instance: kritika
+        # The catalyst gateway makes every model call of catalyst run pods.
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: catalyst
+            app.kubernetes.io/name: catalyst-gateway
         # kguardian's LLM Bridge sends AI requests directly to ModelRouter.
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kguardian
