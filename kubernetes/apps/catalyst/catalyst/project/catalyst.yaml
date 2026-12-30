@@ -51,12 +51,29 @@ spec:
         labels: [agent-proposed]
   policy:
     suspended: false
-    # The runner image from release 0.0.4 (ghcr.io/faustvii/catalyst-runner:0.0.4).
+    # The runner image of the chart release in app/helmrelease.yaml.
     # Update this digest after each release.
     images:
-      default: ghcr.io/faustvii/catalyst-runner@sha256:d9cbebf0f2ac8a6fc8fcfa5abc5d56fb02fdecceb6570b1756c407e4bb829aca
+      default: ghcr.io/faustvii/catalyst-runner@sha256:7f5add88a83fb7548a4559709879e916c4d83af27f0ec59c8de0bc2760c28965
     models: [mistral-5-nano, qwen4, muse15]
     sandboxTiers: [plain]
+    # Tool and module downloads that the run and seed proxies tunnel
+    # without MITM. The gateway refuses every other non-GitHub host.
+    egressHosts:
+      # Go toolchain, modules and checksums.
+      - dl.google.com
+      - proxy.golang.org
+      - sum.golang.org
+      # GitHub release downloads redirect here.
+      - objects.githubusercontent.com
+      - release-assets.githubusercontent.com
+      # mise version lists and the other mise.toml tools.
+      - mise-versions.jdx.dev
+      - get.helm.sh
+      - dl.k8s.io
+      - cdn.dl.k8s.io
+      - nodejs.org
+      - registry.npmjs.org
     agentResources: {cpu: "4", memory: 8Gi}
     review:
       maxRounds: 3
