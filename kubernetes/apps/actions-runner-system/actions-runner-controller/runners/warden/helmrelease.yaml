@@ -124,25 +124,6 @@ spec:
               - mountPath: /var/lib/docker
                 name: docker-data
         securityContext:
-            privileged: true
-          startupProbe:
-            exec:
-              command:
-              - docker
-              - info
-            failureThreshold: 24
-            initialDelaySeconds: 0
-            periodSeconds: 5
-          volumeMounts:
-          - mountPath: /home/runner/_work
-            name: work
-          - mountPath: /var/run
-            name: dind-sock
-          - mountPath: /home/runner/externals
-            name: dind-externals
-          - mountPath: /var/lib/docker
-            name: docker-data
-        securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
         volumes:
