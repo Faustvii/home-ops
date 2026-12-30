@@ -165,10 +165,22 @@ spec:
         backends:
           - desktop-mistral-5-nano
           - strix-mistral-5-nano
+    # Catalyst asks for one fixed backend per host (its gatewayId), so a
+    # catalyst request must not fall back to another backend.
+    - name: catalyst-desktop-mistral-5-nano
+      match:
+        models:
+          - desktop-mistral-5-nano
+      failClosed: true
+      route:
+        strategy: primary-fallback
+        backends:
+          - desktop-mistral-5-nano
     - name: muse15-desktop-only
       match:
         models:
           - self-muse15
+          - desktop-muse15
       failClosed: true
       route:
         strategy: primary-fallback
