@@ -9,10 +9,23 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 1.2.0
+        tag: 1.3.0
       url: oci://ghcr.io/aclerici38/charts/pocket-id-operator
   interval: 1h
   values:
+    # 1.3.0 made RBAC configurable. Limit the operator to the namespaces that
+    # hold PocketID* resources, and only deploy the workload in security.
+    namespaces:
+      - security
+      - downloads
+      - games
+      - kritika
+      - media
+      - media-management
+      - observability
+      - storage
+    workloads:
+      namespaces: ["security"]
     operator:
       labels:
         egress.netpol.home.arpa/apiserver: allow
