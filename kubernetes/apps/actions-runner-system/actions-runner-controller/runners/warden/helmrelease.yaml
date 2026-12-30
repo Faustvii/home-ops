@@ -67,7 +67,7 @@ spec:
                 value: /cache/mise/cache
               - name: MISE_DATA_DIR
                 value: /cache/mise/data
-            image: ghcr.io/faustvii/containers/actions-runner:1.0.0@sha256:bb5967eb79e0131670dfa951262a9089efeed67ddd5bc020129471ee034d2824
+            image: ghcr.io/faustvii/containers/actions-runner:1.1.0@sha256:3d6a7840c6cacdee26303d0b380daa4afd494c61dbe58a01084a4c58e953b249
             name: runner
             volumeMounts:
               - mountPath: /var/run
@@ -89,7 +89,7 @@ spec:
               - /home/runner/tmpDir/
             command:
               - cp
-            image: ghcr.io/faustvii/containers/actions-runner:1.0.0@sha256:bb5967eb79e0131670dfa951262a9089efeed67ddd5bc020129471ee034d2824
+            image: ghcr.io/faustvii/containers/actions-runner:1.1.0@sha256:3d6a7840c6cacdee26303d0b380daa4afd494c61dbe58a01084a4c58e953b249
             name: init-dind-externals
             volumeMounts:
               - mountPath: /home/runner/tmpDir
