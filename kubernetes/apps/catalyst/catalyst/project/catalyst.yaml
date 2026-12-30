@@ -30,7 +30,7 @@ spec:
     needsHuman: "agent:needs-human"
     proposed: agent-proposed
   defaults:
-    models: {default: mistral-5-nano}
+    models: {default: muse15}
     review: {maxRounds: 3, requiredApprovals: [kritika]}
     limits: {concurrentTasks: 1, concurrentRuns: 2, retries: 2, issuesPerDay: 3}
     labels:
