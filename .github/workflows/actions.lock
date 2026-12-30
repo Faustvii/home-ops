@@ -22,7 +22,7 @@ workflows:
     '.github/workflows/pull-images.yaml':
         - 'actions/checkout@v7.0.1'
         - 'home-operations/flate@v0.8.3'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
     '.github/workflows/zizmor.yaml':
         - 'actions/checkout@v7.0.1'
         - 'zizmorcore/zizmor-action@v0.10.0'
@@ -69,9 +69,9 @@ dependencies:
         repo_id: 1246047993
         uses:
             - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-    'jdx/mise-action@v5.7.1':
-        ref: 'v5.7.1'
-        commit: 'sha1-a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+    'jdx/mise-action@v5.8.0':
+        ref: 'v5.8.0'
+        commit: 'sha1-52c224d3fd1306f28093070a2459b5ad26d3fcf7'
         owner_id: 216188
         repo_id: 738284564
     'marocchino/sticky-pull-request-comment@v4.0.2':
