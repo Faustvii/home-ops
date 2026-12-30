@@ -19,11 +19,13 @@ spec:
   exclusive: false
   models:
     - model: mistral-5-nano
+      displayName: Mistral 5 Nano
       endpointRef: modelrouter
       gatewayId: desktop-mistral-5-nano
       contextWindow: 1048576
     # The router serves muse15 from the desktop only.
     - model: muse15
+      displayName: Muse Glimmer 1.5
       endpointRef: modelrouter
       gatewayId: desktop-muse15
       contextWindow: 1048576
@@ -42,6 +44,7 @@ spec:
   drainAfter: 10m
   models:
     - model: mistral-5-nano
+      displayName: Mistral 5 Nano
       endpointRef: modelrouter
       gatewayId: strix-mistral-5-nano
       contextWindow: 1048576

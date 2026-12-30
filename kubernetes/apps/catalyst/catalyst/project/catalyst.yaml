@@ -9,6 +9,12 @@ metadata:
 spec:
   repository: {owner: Faustvii, name: catalyst}
   githubAppRef: faustkin
+  # Agent commits use the GitHub App's bot identity. coAuthor adds a
+  # Co-Authored-By trailer with the model's displayName.
+  git:
+    authorName: faustkin[bot]
+    authorEmail: 374443466+faustkin[bot]@users.noreply.github.com
+    coAuthor: true
   github:
     workflowsWrite: false
   allowMissingConfig: false
@@ -54,7 +60,7 @@ spec:
     # The runner image of the chart release in app/helmrelease.yaml.
     # Update this digest after each release.
     images:
-      default: ghcr.io/faustvii/catalyst-runner@sha256:57809ed54013f4201b00a7d7a3b9e09c4bdbd28dabde14fc99c49bbdbe042f8f
+      default: ghcr.io/faustvii/catalyst-runner@sha256:558977ed5e2fd707ccac5b918785e4e2cfd91c2767e18ca316b3f498240bf290
     models: [mistral-5-nano, qwen4, muse15]
     sandboxTiers: [plain]
     # Tool and module downloads that the run and seed proxies tunnel
