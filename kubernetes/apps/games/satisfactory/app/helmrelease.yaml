@@ -93,6 +93,8 @@ spec:
     service:
       app:
         type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: 192.168.10.26
         externalTrafficPolicy: Cluster
         ports:
           game-tcp:
