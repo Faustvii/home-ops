@@ -30,7 +30,7 @@ spec:
         cron: "0 */2 * * *"
         jitter: "30m"
       full:
-        cron: "0 3 * * *"
+        cron: "0 6 * * *"
         jitter: "1h"
   moverDefaults:
     podLabels:
