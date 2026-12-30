@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rajsinghtech/garage-operator/refs/heads/main/schemas/garagebucket_v1beta1.json
+# Workspace archives: the operator stores a checkpoint of each task
+# workspace at every execution boundary (2 GiB at most per archive).
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageBucket
+metadata:
+  name: catalyst-archives
+spec:
+  clusterRef:
+    name: garage
+    namespace: storage
+  quotas:
+    maxSize: 50Gi

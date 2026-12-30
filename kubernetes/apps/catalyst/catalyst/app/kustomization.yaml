@@ -7,4 +7,6 @@ resources:
   - ./configmap.yaml
   - ./certificate.yaml
   - ./externalsecret.yaml
+  - ./garagebucket.yaml
+  - ./garagekey.yaml
   - ./helmrelease.yaml

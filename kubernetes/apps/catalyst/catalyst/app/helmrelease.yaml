@@ -30,8 +30,16 @@ spec:
     operator:
       databaseSecret: catalyst-postgres
       devTokenSecret: catalyst-dev-token
+      # Workspace archives. The runner hangs after its report when the
+      # start command asks for an archive and no store is set.
+      archive:
+        endpoint: http://garage.storage.svc.cluster.local:3900
+        bucket: catalyst-archives
+        region: garage
+        secret: catalyst-archives
       podLabels:
         egress.netpol.home.arpa/apiserver: allow
+        egress.netpol.home.arpa/garage: allow
         egress.netpol.home.arpa/postgres: allow
         # Kubelet probes.
         ingress.netpol.home.arpa/host: allow

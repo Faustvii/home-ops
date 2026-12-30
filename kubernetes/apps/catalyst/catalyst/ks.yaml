@@ -96,6 +96,8 @@ spec:
   dependsOn:
     - name: catalyst-pki
       namespace: *namespace
+    - name: garage-cluster
+      namespace: storage
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
