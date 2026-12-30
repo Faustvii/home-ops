@@ -26,6 +26,13 @@ spec:
         - code
         - tools
         - vision
+      modelInfo:
+        inputModalities:
+          - text
+          - image
+        outputModalities:
+          - text
+        contextLength: 262144
     # NemoChonk Nano on gufo, the other strix-pool member. A request for it
     # unloads Flash-Next (see the mistral-5-nano rule). Ask for
     # strix-mistral-5-nano to bench the Strix build.
@@ -41,6 +48,13 @@ spec:
         - code
         - tools
         - vision
+      modelInfo:
+        inputModalities:
+          - text
+          - image
+        outputModalities:
+          - text
+        contextLength: 1048576
     # Qwen3.8-Flash-Next on radiance (docker) on desktop, 2x R9700.
     # Best effort: the desktop is not always on, so this is never the
     # defaultRoute and no rule sends QFN requests here. The router appends
@@ -59,6 +73,13 @@ spec:
         - code
         - tools
         - vision
+      modelInfo:
+        inputModalities:
+          - text
+          - image
+        outputModalities:
+          - text
+        contextLength: 200000
     # Qwen4-35B-A3B on the same radiance server, for the kritika-eval trial.
     # It needs almost all VRAM of both cards, so radiance unloads QFN for it
     # and loads QFN again on the next QFN request (about 15 s).
@@ -74,6 +95,13 @@ spec:
         - code
         - tools
         - vision
+      modelInfo:
+        inputModalities:
+          - text
+          - image
+        outputModalities:
+          - text
+        contextLength: 1048576
     - name: desktop-mistral-5-nano
       displayName: self-mistral-5-nano
       tier: local
@@ -86,6 +114,13 @@ spec:
         - code
         - tools
         - vision
+      modelInfo:
+        inputModalities:
+          - text
+          - image
+        outputModalities:
+          - text
+        contextLength: 500000
     - name: desktop-muse15
       displayName: self-muse15
       tier: local
@@ -97,6 +132,13 @@ spec:
       capabilities:
         - code
         - tools
+      modelInfo:
+        inputModalities:
+          - text
+          - image
+        outputModalities:
+          - text
+        contextLength: 1048576
   # Desktop-only models must not fall through to QFN on Strix.
   # There is no catch-all rule, so a QFN request goes to Strix only. The
   # desktop QFN backend gets a request only when the request names it.
