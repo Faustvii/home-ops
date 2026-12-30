@@ -70,6 +70,8 @@ spec:
       - dl.google.com
       - proxy.golang.org
       - sum.golang.org
+      # proxy.golang.org redirects module zips here.
+      - storage.googleapis.com
       # GitHub release downloads redirect here.
       - objects.githubusercontent.com
       - release-assets.githubusercontent.com
