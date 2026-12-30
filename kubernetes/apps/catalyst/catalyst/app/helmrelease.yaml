@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 0.0.7
+        tag: 0.0.8
       url: oci://ghcr.io/faustvii/charts/catalyst
   interval: 1h
   values:
@@ -24,7 +24,7 @@ spec:
       # The Job name comes from these two numbers, and a Job's pod template
       # cannot change. Bump migratorRevision with every chart update that
       # changes the operator image, or the upgrade fails.
-      migratorRevision: 5
+      migratorRevision: 6
       podLabels:
         egress.netpol.home.arpa/postgres: allow
     operator:
