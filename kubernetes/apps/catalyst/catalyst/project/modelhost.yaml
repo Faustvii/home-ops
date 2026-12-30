@@ -22,6 +22,11 @@ spec:
       endpointRef: modelrouter
       gatewayId: desktop-mistral-5-nano
       contextWindow: 1048576
+    # The router serves muse15 from the desktop only.
+    - model: muse15
+      endpointRef: modelrouter
+      gatewayId: desktop-muse15
+      contextWindow: 1048576
 ---
 # Strix serves one model at a time. A switch unloads Flash-Next, which
 # Kritika uses.
