@@ -54,7 +54,7 @@ spec:
     # The runner image from release 0.0.4 (ghcr.io/faustvii/catalyst-runner:0.0.4).
     # Update this digest after each release.
     images:
-      default: ghcr.io/faustvii/catalyst-runner@sha256:302ae3aaeb95b6ea61e4daa58b97a3046abfe572fdf9d78084c96809a1455f66
+      default: ghcr.io/faustvii/catalyst-runner@sha256:e40bb86ee217a84d2169569ad2d66f54cc8ba811d4153f5a0da251227e62954e
     models: [mistral-5-nano, qwen4, muse15]
     sandboxTiers: [plain]
     agentResources: {cpu: "4", memory: 8Gi}
