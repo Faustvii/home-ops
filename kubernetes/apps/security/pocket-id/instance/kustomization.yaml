@@ -6,6 +6,7 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
   - ./instance.yaml
+  - ./kubernetes-oidc.yaml
   - ./pocketiduser-faust.yaml
   - ./pocketiduser-foshu.yaml
   - ./pocketiduser-shazbot.yaml

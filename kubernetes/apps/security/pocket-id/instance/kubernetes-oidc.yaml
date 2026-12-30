@@ -1,0 +1,72 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/main/dist/schemas/pocketidoidcclient_v1alpha1.json
+# kubelogin client for kubectl. The kube-apiserver side is in
+# talos/control-plane/03-authentication.yaml.tpl.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: kubernetes
+spec:
+  # Must equal the audience in the Talos KubeAuthenticationConfig.
+  clientID: kubernetes
+  name: Kubernetes
+  isPublic: true
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: kubernetes-admins
+    - name: kubernetes-viewers
+  # kubelogin listens on the first free port of 8000 and 18000.
+  callbackUrls:
+    - http://localhost:8000
+    - http://localhost:18000
+  secret:
+    enabled: false
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/main/dist/schemas/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: kubernetes-admins
+spec:
+  friendlyName: Kubernetes admins
+  users:
+    userRefs:
+      - name: faust
+        namespace: security
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/main/dist/schemas/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: kubernetes-viewers
+spec:
+  friendlyName: Kubernetes viewers
+  users:
+    userRefs: []
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: oidc-kubernetes-admins
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: oidc:kubernetes-admins
+---
+# The built-in view role reads most resources, but not Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: oidc-kubernetes-viewers
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: oidc:kubernetes-viewers

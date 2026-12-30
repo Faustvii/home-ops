@@ -212,6 +212,15 @@ spec:
             k8s:io.kubernetes.pod.namespace: network
             gateway.envoyproxy.io/owning-gateway-name: envoy-internal
       toPorts: *listeners
+    # kube-apiserver runs on the host network and reads the Pocket ID
+    # discovery document and signing keys for kubelogin.
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
   egress:
     # Backends opt in with the ingress label.
     - toEndpoints:

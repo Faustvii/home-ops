@@ -13,6 +13,7 @@ data:
   upsmonHost: ref+sops://data.sops.yaml#/upsmonHost
   upsmonUser: ref+sops://data.sops.yaml#/upsmonUser
   upsmonPass: ref+sops://data.sops.yaml#/upsmonPass
+  oidcIssuerUrl: ref+sops://data.sops.yaml#/oidcIssuerUrl
 
 nodes:
   - host: talos-01
