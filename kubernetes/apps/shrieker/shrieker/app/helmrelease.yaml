@@ -46,7 +46,7 @@ spec:
           main:
             image:
               repository: ghcr.io/faust-ops/shrieker
-              tag: v0.1.4@sha256:f44fc0f30cf97920e0d9ed52763d601299adaed360e70ab104b07dda751849af
+              tag: v0.1.5@sha256:98eb9f5778ae8dcd7149f5cb5f7bf4b7d5c7fd576b2a72ad41752926dc6530cb
             args:
               - coordinator
               - --serve
