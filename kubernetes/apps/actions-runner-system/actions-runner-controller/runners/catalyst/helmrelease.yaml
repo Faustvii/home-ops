@@ -147,7 +147,7 @@ spec:
           # Workspace and temporary build files also stay in RAM.
           - emptyDir:
               medium: Memory
-              sizeLimit: 2Gi
+              sizeLimit: 4Gi
             name: tmp
           - emptyDir:
               medium: Memory
