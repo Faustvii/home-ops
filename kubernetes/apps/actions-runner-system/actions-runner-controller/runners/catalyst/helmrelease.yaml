@@ -1,0 +1,155 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name catalyst-runner
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: 0.15.1
+      url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+  interval: 1h
+  values:
+    # Custom DinD follows the chart pod-template example; leave containerMode unset.
+    controllerServiceAccount:
+      name: actions-runner-controller
+      namespace: actions-runner-system
+    githubConfigSecret: catalyst-runner-secret
+    githubConfigUrl: https://github.com/Faustvii/catalyst
+    maxRunners: 10
+    minRunners: 1
+    listenerTemplate:
+      metadata:
+        labels:
+          egress.netpol.home.arpa/apiserver: allow
+          egress.netpol.home.arpa/internet-https: allow
+      spec:
+        containers:
+          # The AutoscalingListener CRD requires containers; an empty listener entry keeps the defaults.
+          - name: listener
+    template:
+      metadata:
+        labels:
+          # Builds need plain HTTP too: apt mirrors and the CRL/OCSP checks of NuGet signature verification.
+          egress.netpol.home.arpa/internet: allow
+          runner: *name
+      spec:
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - podAffinityTerm:
+                  labelSelector:
+                    matchLabels:
+                      runner: *name
+                  topologyKey: kubernetes.io/hostname
+                weight: 100
+        # Docker builds and tests do not need Kubernetes API credentials.
+        automountServiceAccountToken: false
+        containers:
+          - command:
+              - /home/runner/run.sh
+            env:
+              - name: DOCKER_HOST
+                value: unix:///var/run/docker.sock
+              - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
+                value: "120"
+              # Go reads its caches in place from the shared NFS cache.
+              - name: GOCACHE
+                value: /cache/go/build
+              - name: GOMODCACHE
+                value: /cache/go/mod
+              # mise reads its tools in place from the shared NFS cache. The
+              # workflows set cache: false on mise-action, so no job unpacks
+              # an archive over tools that another job uses.
+              - name: MISE_CACHE_DIR
+                value: /cache/mise/cache
+              - name: MISE_DATA_DIR
+                value: /cache/mise/data
+              # npm reads its package cache (cacache, keyed by content) in place.
+              - name: npm_config_cache
+                value: /cache/npm
+            image: ghcr.io/faustvii/containers/actions-runner:1.1.0@sha256:3d6a7840c6cacdee26303d0b380daa4afd494c61dbe58a01084a4c58e953b249
+            name: runner
+            volumeMounts:
+              - mountPath: /var/run
+                name: dind-sock
+              # One folder per repo, so a pull request in one repo cannot change
+              # the cache of another repo.
+              - mountPath: /cache
+                name: ci-cache
+                subPath: catalyst
+              - mountPath: /home/runner/_work
+                name: work
+              # Test binaries and envtest's etcd go to RAM, not to the etcd disk.
+              - mountPath: /tmp
+                name: tmp
+        initContainers:
+          - args:
+              - -r
+              - /home/runner/externals/.
+              - /home/runner/tmpDir/
+            command:
+              - cp
+            image: ghcr.io/faustvii/containers/actions-runner:1.1.0@sha256:3d6a7840c6cacdee26303d0b380daa4afd494c61dbe58a01084a4c58e953b249
+            name: init-dind-externals
+            volumeMounts:
+              - mountPath: /home/runner/tmpDir
+                name: dind-externals
+          - args:
+              - dockerd
+              - --host=unix:///var/run/docker.sock
+              - --group=$(DOCKER_GROUP_GID)
+            env:
+              - name: DOCKER_GROUP_GID
+                value: '123'
+            image: docker:dind
+            name: dind
+            restartPolicy: Always
+            securityContext:
+              privileged: true
+            startupProbe:
+              exec:
+                command:
+                  - docker
+                  - info
+              failureThreshold: 24
+              initialDelaySeconds: 0
+              periodSeconds: 5
+            volumeMounts:
+              - mountPath: /home/runner/_work
+                name: work
+              - mountPath: /var/run
+                name: dind-sock
+              - mountPath: /home/runner/externals
+                name: dind-externals
+              - mountPath: /var/lib/docker
+                name: docker-data
+        securityContext:
+          fsGroup: 1001
+          fsGroupChangePolicy: OnRootMismatch
+        volumes:
+          - emptyDir: {}
+            name: dind-sock
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 2Gi
+            name: dind-externals
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 8Gi
+            name: docker-data
+          - name: ci-cache
+            persistentVolumeClaim:
+              claimName: ci-cache
+          # Workspace and temporary build files also stay in RAM.
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 2Gi
+            name: tmp
+          - emptyDir:
+              medium: Memory
+              sizeLimit: 4Gi
+            name: work

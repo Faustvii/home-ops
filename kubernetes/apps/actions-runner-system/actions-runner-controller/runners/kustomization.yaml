@@ -9,3 +9,4 @@ resources:
   - ./review
   - ./warden
   - ./shelfglade
+  - ./catalyst
