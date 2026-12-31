@@ -60,7 +60,7 @@ spec:
     # The runner image of the chart release in app/helmrelease.yaml.
     # Update this digest after each release.
     images:
-      default: ghcr.io/faustvii/catalyst-runner@sha256:3a64a68e119520a6bfa7f972a140c073c84a35ccb1ad6ffaf7232cef17d27148
+      default: ghcr.io/faustvii/catalyst-runner@sha256:b25b4629602d983f51aa8e6fb2a924a80ad3f97751aef11c8ca78be89e029ab5
     models: [mistral-5-nano, qwen4, muse15]
     sandboxTiers: [plain]
     # Tool and module downloads that the run and seed proxies tunnel
