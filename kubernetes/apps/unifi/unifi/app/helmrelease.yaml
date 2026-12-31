@@ -54,7 +54,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lemker/unifi-os-server
-              tag: v2.0.0@sha256:1c0c348bc71238a338c19c096723fdf8f1368fa28eb4aebadca6077551ff229d
+              tag: v2.1.0@sha256:e6fa6785627b5e8677e32d9bda717d263a6a47a8dcd69fb6364a5910cfb0bdbf
             env:
               # The address devices use for set-inform (the LoadBalancer IP)
               UOS_SYSTEM_IP: 192.168.10.62
