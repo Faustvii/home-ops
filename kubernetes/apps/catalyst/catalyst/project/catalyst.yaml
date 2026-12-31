@@ -84,6 +84,9 @@ spec:
       - registry.npmjs.org
       # mise checks npm package provenance against the Sigstore trust root.
       - tuf-repo-cdn.sigstore.dev
+      # setup-envtest reads its release index here. The binaries are
+      # GitHub release downloads.
+      - raw.githubusercontent.com
     agentResources: {cpu: "4", memory: 8Gi}
     review:
       maxRounds: 3
