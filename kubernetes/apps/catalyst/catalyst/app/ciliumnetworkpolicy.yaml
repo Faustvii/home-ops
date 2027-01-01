@@ -88,6 +88,30 @@ spec:
         - ports:
             - port: "3129"
               protocol: TCP
+    # DNS through the Cilium proxy, so the toFQDNs rule below can match.
+    - toEndpoints:
+        - matchLabels:
+            k8s-app: kube-dns
+            k8s:io.kubernetes.pod.namespace: kube-system
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    # The signed download URL of a failed CI job log. GitHub redirects the
+    # job-log API call here, and the operator fetches it without a
+    # credential. CoreDNS runs autopath, so also allow the search-domain form.
+    - toFQDNs:
+        - matchPattern: productionresultssa*.blob.core.windows.net
+        - matchPattern: productionresultssa*.blob.core.windows.net.catalyst.svc.cluster.local
+        - matchPattern: "*.actions.githubusercontent.com"
+        - matchPattern: "*.actions.githubusercontent.com.catalyst.svc.cluster.local"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
 # components/cnpg admits every pod with the postgres label. No reader outside
