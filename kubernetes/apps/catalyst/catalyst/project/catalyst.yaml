@@ -19,7 +19,9 @@ spec:
     # The user account of the gateway user token. It must never be a
     # trusted reviewer.
     author: {login: faustcoder, githubId: 345865182}
-    workflowsWrite: false
+    # Coding pushes may change .github/workflows/. The App needs the
+    # Workflows permission for this.
+    workflowsWrite: true
   allowMissingConfig: false
   cache:
     storageClass: miroir-local
