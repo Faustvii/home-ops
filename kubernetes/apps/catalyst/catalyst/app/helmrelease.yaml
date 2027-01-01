@@ -54,6 +54,10 @@ spec:
       # The faustkin App ID is public. A literal keeps offline renders whole.
       appId: "6423687"
       appKeySecret: catalyst-gateway-app-key
+      # PRs, PR edits, comments and review replies as faustcoder. The App
+      # takes over if the token is missing or GitHub refuses it.
+      userTokenSecret: catalyst-github-author
+      userTokenKey: token
       tls:
         certManager:
           issuerRef:

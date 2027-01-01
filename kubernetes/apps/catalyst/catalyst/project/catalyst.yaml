@@ -16,6 +16,9 @@ spec:
     authorEmail: 374443466+faustkin[bot]@users.noreply.github.com
     coAuthor: true
   github:
+    # The user account of the gateway user token. It must never be a
+    # trusted reviewer.
+    author: {login: faustcoder, githubId: 345865182}
     workflowsWrite: false
   allowMissingConfig: false
   cache:
