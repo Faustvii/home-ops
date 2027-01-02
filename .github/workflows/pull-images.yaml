@@ -84,7 +84,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup Mise
-        uses: jdx/mise-action@v5.9.0
+        uses: jdx/mise-action@v5.9.1
         with:
           cache: false
           install: false
