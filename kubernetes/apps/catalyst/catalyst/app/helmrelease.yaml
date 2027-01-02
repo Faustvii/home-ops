@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 0.0.32
+        tag: 0.0.33
       url: oci://ghcr.io/faustvii/charts/catalyst
   interval: 1h
   values:
