@@ -46,11 +46,11 @@ jobs:
           persist-credentials: false
 
       - name: Setup flate
-        uses: home-operations/flate/action@v0.8.3
+        uses: home-operations/flate/action@v0.8.4
         with:
           cache: true
           # renovate: datasource=github-tags depName=home-operations/flate
-          version: v0.8.3
+          version: v0.8.4
 
       - name: Run flate diff
         id: diff
