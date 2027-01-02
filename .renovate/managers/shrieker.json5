@@ -1,0 +1,21 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Track Shrieker download and scanner worker images",
+      managerFilePatterns: ["/^kubernetes/apps/shrieker/shrieker/app/resources/coordinator\\.json$/"],
+      matchStrings: [
+        '"(?:download|scanner)_image":\\s*"(?<depName>ghcr\\.io/faust-ops/shrieker):(?<currentValue>[^@"]+)@(?<currentDigest>sha256:[a-f0-9]{64})"',
+      ],
+      datasourceTemplate: "docker",
+    },
+  ],
+  packageRules: [
+    {
+      groupName: "shrieker",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/faust-ops/shrieker"],
+    },
+  ],
+}

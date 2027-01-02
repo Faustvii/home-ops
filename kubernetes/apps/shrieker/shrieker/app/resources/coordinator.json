@@ -2,11 +2,11 @@
   "jobs": {
     "cpu": "2",
     "database_claim": "shrieker-database",
-    "download_image": "ghcr.io/faust-ops/shrieker@sha256:f44fc0f30cf97920e0d9ed52763d601299adaed360e70ab104b07dda751849af",
+    "download_image": "ghcr.io/faust-ops/shrieker:v0.1.5@sha256:98eb9f5778ae8dcd7149f5cb5f7bf4b7d5c7fd576b2a72ad41752926dc6530cb",
     "download_runtime_class": "gvisor-download",
     "memory": "3Gi",
     "namespace": "shrieker",
-    "scanner_image": "ghcr.io/faust-ops/shrieker@sha256:f44fc0f30cf97920e0d9ed52763d601299adaed360e70ab104b07dda751849af",
+    "scanner_image": "ghcr.io/faust-ops/shrieker:v0.1.5@sha256:98eb9f5778ae8dcd7149f5cb5f7bf4b7d5c7fd576b2a72ad41752926dc6530cb",
     "scanner_runtime_class": "gvisor-offline",
     "scratch_bytes": 4294967296,
     "tools": {

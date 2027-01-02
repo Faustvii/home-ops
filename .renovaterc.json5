@@ -13,6 +13,7 @@
     "github>Faustvii/home-ops//.renovate/talos.json5",
     "github>Faustvii/home-ops//.renovate/managers/minecraft.json5",
     "github>Faustvii/home-ops//.renovate/managers/kritika.json5",
+    "github>Faustvii/home-ops//.renovate/managers/shrieker.json5",
   ],
   ignorePaths: ["**/*.sops.*"],
   packageRules: [
